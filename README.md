@@ -27,6 +27,11 @@ Aplicación web desarrollada con Python y Streamlit para pequeños negocios como
 ##### -Configurar parámetros
 ##### -presionar Calcular.
 
+## Créditos y uso académico
+
+Este proyecto es una **adaptación desarrollada únicamente con fines académicos** (sin fines comerciales) para la asignatura *Introducción a la Ingeniería en Inteligencia Artificial* de la Universidad de las Américas (UDLA).
+
+El prototipo está basado en el repositorio original [INVENTORY-OPTIMIZATION-AND-DEMAND-FORECASTING-USING-MACHINE-LEARNING](https://github.com/navadeep-05/INVENTORY-OPTIMIZATION-AND-DEMAND-FORECASTING-USING-MACHINE-LEARNING), creado por **navadeep-05**. Todos los créditos del proyecto base corresponden a su autor original.
 
 ## License
 This project is licensed under the MIT License.
