@@ -1,1063 +1,640 @@
-import streamlit as st
-import pandas as pd
+from pathlib import Path
+import sqlite3
+import warnings
 import numpy as np
-from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LinearRegression
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
 from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import LinearRegression
 from sklearn.preprocessing import MinMaxScaler
 from statsmodels.tsa.arima.model import ARIMA
-from statsmodels.tsa.statespace.sarimax import SARIMAX
-from sklearn.metrics import mean_squared_error, mean_absolute_error
-from tensorflow.keras.callbacks import EarlyStopping
-from keras.models import Sequential
-from keras.layers import LSTM, Dense
-import plotly.graph_objects as go
-import plotly.figure_factory as ff
-import plotly.express as px
-import sqlite3
-import hashlib
-import time
-import chardet
-import warnings
+
+try:
+    from keras.callbacks import EarlyStopping
+    from keras.layers import Dense, LSTM
+    from keras.models import Sequential
+    LSTM_DISPONIBLE = True
+except Exception:
+    LSTM_DISPONIBLE = False
+
 warnings.filterwarnings("ignore")
 
-# This must be the first command in your app, and must be set only once
-st.set_page_config(page_title="ML Project" , layout="wide", page_icon = "icon2.png", initial_sidebar_state="expanded")
+BASE_DIR = Path(__file__).resolve().parent
+DB_FILE = str(BASE_DIR / "users_data.db")
 
-#Helper function to create a connection to SQLite
-DB_FILE = "users_data.db"
-def get_connection():
-    return sqlite3.connect(DB_FILE)
+COLUMNAS_PLANTILLA = ["Fecha", "Producto", "Ventas", "Stock", "Demora", "Precio"]
 
 
-def init_db():
-    conn = get_connection()
-    conn.execute('''
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT UNIQUE,
-            email TEXT UNIQUE NOT NULL,
-            password TEXT NOT NULL
-        )
-    ''')
-    conn.commit()
-    conn.close()
+def ruta_recurso(nombre: str) -> str | None:
+    candidatos = [
+        BASE_DIR / nombre,
+        BASE_DIR / "assets" / nombre,
+        BASE_DIR / "images" / nombre,
+        Path.cwd() / nombre,
+    ]
+    for ruta in candidatos:
+        if ruta.exists():
+            return str(ruta)
+    return None
 
-# Helper function to hash passwords
-def hash_password(password: str) -> str:
-    return hashlib.sha256(password.encode()).hexdigest()  
 
-# Save a new user's details into the database
-def user_exists(email=None, username=None):
-    conn = get_connection()
-    cur = conn.cursor()
-    if email:
-        cur.execute("SELECT 1 FROM users WHERE email = ?", (email,))
-    elif username:
-        cur.execute("SELECT 1 FROM users WHERE username = ?", (username,))
-    exists = cur.fetchone() is not None
-    conn.close()
-    return exists
+POSIBLES_VENTAS = [
+    "ventas", "sales", "ventas_ultimos_7d", "salesquantity", "quantity_sold",
+    "totalsales", "totalquantity", "quantity", "demand", "demanda",
+    "expected_sales", "historical_sales", "units_sold", "unitssold",
+    "revenue", "amount", "order_quantity", "orderquantity",
+]
 
-def register_user(username, email, password):
-    if not email or not password:
-        return False, "Email and password required"
-    if user_exists(email=email):
-        return False, "Email already registered"
-    if username and user_exists(username=username):
-        return False, "Username taken"
-    
-    try:
-        conn = get_connection()
-        conn.execute(
-            "INSERT INTO users (username, email, password) VALUES (?, ?, ?)",
-            (username or None, email, hash_password(password))
-        )
-        conn.commit()
-        conn.close()
-        return True, "Success"
-    except Exception as e:
-        return False, f"Error: {e}"
-    
-def validate_login(identifier, password):
-    conn = get_connection()
-    cur = conn.cursor()
-    hashed = hash_password(password)
-    cur.execute(
-        "SELECT username, email FROM users WHERE (username = ? OR email = ?) AND password = ?",
-        (identifier, identifier, hashed)
-    )
-    user = cur.fetchone()
-    conn.close()
-    return user
+POSIBLES_FECHAS = [
+    "fecha", "date", "datetime", "timestamp", "time", "order_date",
+    "purchase_date", "sale_date", "transaction_date", "ship_date",
+    "invoice_date", "delivery_date", "sales_date", "report_date",
+]
 
-# Initialize DB once
-init_db()
+POSIBLES_STOCK = [
+    "stock_actual", "stock", "stock_inicial", "inventory_level",
+    "stock_level", "stockquantity", "inventario",
+]
 
-# Session state
-if "logged_in" not in st.session_state:
-    st.session_state.logged_in = False
-if "current_page" not in st.session_state:
-    st.session_state.current_page = "login"
+POSIBLES_DEMORA = [
+    "lead_time_dias", "lead_time", "demora_dias", "tiempo_entrega",
+]
+
+POSIBLES_PRECIO = [
+    "precio_usd", "precio", "price", "unit_price", "costo_unitario",
+]
+
+POSIBLES_PRODUCTO = [
+    "producto", "product", "item", "articulo", "nombre", "sku",
+]
+
+MODELOS_IA = [
+    "Random Forest",
+    "Regresión Lineal",
+    "ARIMA",
+    "LSTM",
+]
+
+OPCIONES_PRIORIDAD = [
+    "Urgente",
+    "Vigilar",
+    "No pedir",
+]
+
+icono_app = ruta_recurso("icon2.png") or ruta_recurso("logo1.png") or "📦"
+
+st.set_page_config(
+    page_title="Definidor de Inventario",
+    page_icon=icono_app,
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
 if "show_data" not in st.session_state:
-    st.session_state.show_data = False   
-if "username" not in st.session_state:
-    st.session_state.username = None
+    st.session_state.show_data = False
+if "evaluated" not in st.session_state:
+    st.session_state.evaluated = False
 
 
-st.markdown("""
-    <style>
-        /* Light Mode */
-        :root {
-            --background-color: #00FFFFFF;
-            --text-color: #000000;
-            --input-background-color: #e8f0fe;
-            --button-color: #4CAF50;
-        }
-
-        /* Dark Mode */
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --background-color: #121212;
-                --text-color: #EAEAEA;
-                --input-background-color: #1A1A1A;
-                --button-color: #FF3E3E;
-            }
-        }
-        /* Style for the tabs */
-        div[role="tab"] {
-            font-weight: bold;
-        }
-        div[data-baseweb="tab"] {
-            font-size: 1.2em; /* Adjust the font size */
-            width: 20%; /* To adjust the width, 20percent for five evenly spaced tabs */
-            font-weight: bold;
-        }
-        div[data-baseweb="tab-list"] {
-            display: flex;
-            justify-content: space-around; /* Evenly distribute tabs */
-        }
-        div[data-baseweb="tab"] > button {
-            font-weight: bold; /* Make text bold */
-            color: #1E90FF; /* Change tab text color if desired */
-        }
-        div[role="tab"][aria-selected="true"] {
-            color: #1E90FF;
-            border-bottom: 2px solid #ff4b4b;
-        }
-        div[role="tab"][aria-selected="false"] {
-            color: #808080;
-        }
-        .streamlit-expanderHeader {
-            background-color: #1E90FF;  /* Bright Blue */
-            color: white;
-        }
-
-        /* Apply styles */
-        .main { background-color: var(--background-color) !important; }
-        .stTextInput input { background-color: var(--input-background-color) !important; color: var(--text-color) !important; }
-        .stButton button { background-color: var(--button-color) !important; color: #FFFFFF; }
-        .stForm .stFormHeader p { color: var(--text-color) !important; }
-    </style>
-""", unsafe_allow_html=True)
-
-def signup_page():
-    st.title("Sign Up")
-    with st.form("signup_form"):
-        email = st.text_input("Email *", placeholder="you@example.com")
-        username = st.text_input("Username (optional)")
-        password = st.text_input("Password *", type="password")
-        confirm = st.text_input("Confirm Password *", type="password")
-        submitted = st.form_submit_button("Create Account")
-        
-        if submitted:
-            if password != confirm:
-                st.error("Passwords don't match")
-            elif len(password) < 6:
-                st.error("Password too short")
-            elif not email:
-                st.error("Email required")
-            else:
-                success, msg = register_user(username or None, email, password)
-                if success:
-                    st.success("Account created! Taking you to login...")
-                    time.sleep(1.5)
-                    st.session_state.current_page = "login"
-                    st.rerun()
-                else:
-                    st.error(msg)
-
-    if st.button("Already have an account? → Login"):
-        st.session_state.current_page = "login"
-        st.rerun()
-
-def reset_password_page():
-    st.title("Reset Password (Coming Soon)")
-    st.info("Password reset feature is under development. For now, re-register with another fresh credentials.")
-    if st.button("Back to Login"):
-        st.session_state.current_page = "login"
-        st.rerun()
-
-def login_page():
-    st.title("Login")
-    # Using form to help browsers detect login actions
-    with st.form(key='login_form'):
-        username_or_email = st.text_input("Username or Email")
-        password = st.text_input("Password", type='password')
-        login_button = st.form_submit_button("Login")
-
-        if login_button:
-            user = validate_login(username_or_email, password)
-            if user:
-                st.session_state.logged_in = True
-                st.session_state.username = user[0] or user[1].split("@")[0]
-                st.success(f"Welcome back, {st.session_state.username}!")
-                time.sleep(1)
-                st.rerun()
-            else:
-                st.error("Incorrect username, email or password.")
-
-    col1, col2, col3, col4 = st.columns([1, 2, 2, 1])
-    with col1:
-        st.markdown("<div style='text-align: center; margin-top: 30px;'>", unsafe_allow_html=True)
-        st.write("Don't have an account?")
-        if st.button("Go to Sign Up"):
-            st.session_state.current_page = "signup"   
-            st.rerun() 
-
-    with col4:
-        st.markdown("<div style='text-align: center; margin-top: 30px;'>", unsafe_allow_html=True)
-        st.write("Forgot your password?")
-        if st.button("Reset Password"):
-            st.session_state.current_page = "reset"
-            st.rerun()
-       
-
-def toggle_data_visibility():
-    st.session_state.show_data = not st.session_state.show_data
+def normalizar_nombre(col: str) -> str:
+    return col.strip().lower().replace(" ", "_").replace("-", "_")
 
 
-# Main app function
-def app(): 
+def detectar_columna(columnas: list[str], candidatos: list[str]) -> str | None:
+    mapa = {normalizar_nombre(c): c for c in columnas}
+    for cand in candidatos:
+        clave = normalizar_nombre(cand)
+        if clave in mapa:
+            return mapa[clave]
+    return None
 
-    st.image(r"logo2.png", width=100)
-    st.header("Welcome to the Web Application")
-    st.image(r"banner3.jpeg", use_column_width=True)
-    st.title("Demand Forecasting & Inventory Optimization📈")
 
-    
-    # 2. Provide a default dataset (Holidays)
-    st.subheader("Default Datasets (provided by developer)")
-    data = {
-        'Date': [
-            '2024-01-01', '2024-01-13', '2024-01-13', '2024-04-26', 
-            '2024-03-08', '2024-04-02', '2024-04-10', '2024-04-17', 
-            '2024-05-03', '2024-07-13', '2024-07-17', '2024-08-19', 
-            '2024-09-07', '2024-09-08', '2024-10-12', '2024-10-02', 
-            '2024-10-31', '2024-11-15', '2024-12-25', '2024-08-15'
-        ],
-        'Holiday Name': [
-        'New Year', 'Lohri', 'Makar Sankranti', 'Republic Day', 
-        'Shivratri', 'Ugadi', 'Rama Navami', 'Good Friday', 
-        'Ramzan Id/Eid-ul-Fitar', 'Bakr Id/Eid ul-Adha', 'Muharram', 
-        'Janmashtami', 'Ganesh Chaturthi', 'Onam', 
-        'Mahatma Gandhi Jayanti', 'Navratri', 
-        'Diwali', 'Guru Nanak Jayanti', 'Christmas', 
-        'Independence Day'
-        ],
-        'Holiday Impact': [
-        'High', 'Medium', 'Low', 'High', 
-        'Low', 'Medium', 'Low', 'High', 
-        'Low', 'Medium', 'Low', 'High', 
-        'High', 'Low', 'High', 'Medium', 
-        'Low', 'High', 'Medium', 'Low'
-        ],
-        'Weather Condition': [
-        'Fog', 'Sunny', 'Humid', 'Cloudy', 
-        'Sunny', 'Partly Cloudy', 'Clear', 'Clear', 
-        'Sunny', 'Sunny', 'Fog', 'Cloudy', 
-        'Sunny', 'Sunny', 'Fog', 'Cloudy', 
-        'Clear', 'Sunny', 'Sunny', 'Sunny'
-        ],
-        'Temperature (°C)': [
-        17, 25, 23, 19, 
-        27, 22, 30, 29, 
-        21, 31, 25, 24, 
-        28, 29, 22, 21, 
-        30, 28, 25, 26
-        ],
-        'Weather Impact': [
-        'Medium', 'Low', 'Medium', 'Low', 
-        'Low', 'Low', 'Medium', 'Low', 
-        'High', 'Low', 'Medium', 'Medium', 
-        'Low', 'Medium', 'Low', 'Medium', 
-        'Low', 'Medium', 'Low', 'Medium'
-        ],
-        'Promotion Name': [
-        'Winter Sale', 'No Promotion', 'No Promotion', 'Republic Day Offer', 
-        'No Promotion', 'Holi Festival Discount', 'No Promotion', 'No Promotion', 
-        'Eid Celebration Discount', 'Independence Day Sale', 'No Promotion', 
-        'No Promotion', 'Ganesh Chaturthi Promo', 'No Promotion', 
-        'Onam Special Offer', 'No Promotion', 'Navratri Special', 
-        'Diwali Discount', 'No Promotion', 'Christmas Bonanza'
-        ],
-        'Discount Percentage (%)': [
-        10, 0, 0, 15, 
-        0, 30, 0, 0, 
-        35, 40, 0, 0, 
-        25, 0, 40, 25, 
-        50, 0, 50, 0
-        ],
-        'Promotion Impact': [
-        'Medium', 'None', 'None', 'Medium', 
-        'None', 'Medium', 'None', 'None', 
-        'High', 'High', 'None', 
-        'None', 'High', 'None', 
-        'Medium', 'Medium', 'Very High', 
-        'None', 'Very High', 'None'
-        ],
-        'Economical Indicator': [
-            'High',    # New Year
-            'Medium',  # Lohri
-            'Low',     # Makar Sankranti
-            'High',    # Republic Day
-            'Low',     # Shivratri
-            'Medium',  # Ugadi
-            'Low',     # Rama Navami
-            'High',    # Good Friday
-            'High',    # Eid-ul-Fitr
-            'Medium',  # Bakr Id
-            'Low',     # Muharram
-            'Medium',  # Janmashtami
-            'High',    # Ganesh Chaturthi
-            'Medium',  # Onam
-            'Low',     # Mahatma Gandhi Jayanti
-            'Medium',  # Navratri
-            'High',    # Diwali
-            'Medium',  # Guru Nanak Jayanti
-            'High',    # Christmas
-            'High'    # Independence Day
-        ]
+def parsear_fechas_seguro(serie: pd.Series) -> tuple[pd.Series, int]:
+    texto = serie.astype(str).str.strip()
+    fechas_iso = pd.to_datetime(texto, format="%Y-%m-%d", errors="coerce")
+    faltan = fechas_iso.isna()
+    if faltan.any():
+        fechas_iso.loc[faltan] = pd.to_datetime(
+            texto.loc[faltan], dayfirst=True, errors="coerce"
+        )
+    descartadas = int(fechas_iso.isna().sum())
+    return fechas_iso, descartadas
+
+
+def limpiar_y_validar_dataset(df_origen: pd.DataFrame) -> tuple[pd.DataFrame, dict, bool, int]:
+    df = df_origen.copy()
+    col_ventas = detectar_columna(list(df.columns), POSIBLES_VENTAS)
+    col_fecha = detectar_columna(list(df.columns), POSIBLES_FECHAS)
+    col_stock = detectar_columna(list(df.columns), POSIBLES_STOCK)
+    col_demora = detectar_columna(list(df.columns), POSIBLES_DEMORA)
+    col_precio = detectar_columna(list(df.columns), POSIBLES_PRECIO)
+    col_prod = detectar_columna(list(df.columns), POSIBLES_PRODUCTO)
+
+    renombres = {}
+    if col_ventas and col_ventas != "Ventas":
+        renombres[col_ventas] = "Ventas"
+    if col_fecha and col_fecha != "Fecha":
+        renombres[col_fecha] = "Fecha"
+    if col_stock and col_stock != "Stock":
+        renombres[col_stock] = "Stock"
+    if col_demora and col_demora != "Demora":
+        renombres[col_demora] = "Demora"
+    if col_precio and col_precio != "Precio":
+        renombres[col_precio] = "Precio"
+    if col_prod and col_prod != "Producto":
+        renombres[col_prod] = "Producto"
+    if renombres:
+        df.rename(columns=renombres, inplace=True)
+
+    hay_negativos = False
+    fechas_descartadas = 0
+
+    if "Ventas" in df.columns:
+        ventas_num = pd.to_numeric(df["Ventas"], errors="coerce")
+        if (ventas_num.dropna() < 0).any():
+            hay_negativos = True
+        df["Ventas"] = ventas_num.fillna(0).clip(lower=0)
+
+    if "Fecha" in df.columns:
+        df["Fecha"], fechas_descartadas = parsear_fechas_seguro(df["Fecha"])
+        df = df.dropna(subset=["Fecha"]).sort_values("Fecha").reset_index(drop=True)
+
+    if "Stock" in df.columns:
+        stock_num = pd.to_numeric(df["Stock"], errors="coerce")
+        if (stock_num.dropna() < 0).any():
+            hay_negativos = True
+        df["Stock"] = stock_num.fillna(0).clip(lower=0)
+
+    if "Demora" in df.columns:
+        demora_num = pd.to_numeric(df["Demora"], errors="coerce")
+        if (demora_num.dropna() < 0).any():
+            hay_negativos = True
+        df["Demora"] = demora_num.fillna(7).clip(lower=0)
+
+    if "Precio" in df.columns:
+        precio_num = pd.to_numeric(df["Precio"], errors="coerce")
+        if (precio_num.dropna() < 0).any():
+            hay_negativos = True
+        df["Precio"] = precio_num.fillna(0).clip(lower=0)
+
+    info = {
+        "tiene_ventas": "Ventas" in df.columns,
+        "tiene_fecha": "Fecha" in df.columns,
+        "tiene_stock": "Stock" in df.columns,
+        "tiene_demora": "Demora" in df.columns,
+        "tiene_precio": "Precio" in df.columns,
+        "tiene_producto": "Producto" in df.columns,
     }
-    external_factors_df = pd.DataFrame(data)
-    external_factors_df['Date'] = pd.to_datetime(external_factors_df['Date'])
+    return df, info, hay_negativos, fechas_descartadas
 
-    customer_data = {
-    'Customer ID': [1, 2, 3, 4, 5],
-    'Customer Name': ['Alice', 'Bob', 'Charlie', 'David', 'Eva'],
-    'Age': [28, 34, 22, 45, 30],
-    'Gender': ['Female', 'Male', 'Male', 'Male', 'Female'],
-    'Location': ['New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix'],
-    'Purchase History': ['Electronics', 'Clothing', 'Books', 'Grocery', 'Sports'],
-    'Preferred Holidays': [
-        'New Year', 'Christmas', 'Diwali', 
-        'Independence Day', 'Lohri'
-    ],
-    'Spending Habit': ['Medium', 'High', 'Low', 'Medium', 'High']
-    }
-    customer_info_df = pd.DataFrame(customer_data)
 
-    button_label = "Hide datasets" if st.session_state.show_data else "Show datasets"
+def construir_serie_diaria(df_prod: pd.DataFrame) -> pd.Series:
+    diaria = df_prod.groupby("Fecha", as_index=True)["Ventas"].sum().sort_index()
+    if len(diaria) >= 2:
+        rango_completo = pd.date_range(diaria.index.min(), diaria.index.max(), freq="D")
+        diaria = diaria.reindex(rango_completo, fill_value=0.0)
+    return diaria.astype(float)
 
-    if st.button("Show datasets" if not st.session_state.show_data else "Hide datasets", on_click=toggle_data_visibility):
-        pass
-    st.markdown("&nbsp;"*5, unsafe_allow_html=True)
+
+def _features_calendario(fechas: pd.DatetimeIndex, inicio_t: int) -> pd.DataFrame:
+    t = np.arange(inicio_t, inicio_t + len(fechas), dtype=float)
+    dow = fechas.dayofweek.to_numpy(dtype=float)
+    return pd.DataFrame({
+        "t": t,
+        "dow_sin": np.sin(2 * np.pi * dow / 7.0),
+        "dow_cos": np.cos(2 * np.pi * dow / 7.0),
+        "es_finde": (dow >= 4).astype(float),
+    })
+
+
+def pronosticar_serie_ia(
+    serie_diaria: pd.Series,
+    fechas_futuras: pd.DatetimeIndex,
+    modelo_elegido: str,
+) -> tuple[np.ndarray, str | None]:
+    n = len(serie_diaria)
+    dias_futuros = len(fechas_futuras)
+    valores = serie_diaria.to_numpy(dtype=float)
+    prom_reciente = float(np.mean(valores[-min(7, n):])) if n else 0.0
+
+    if n < 3 or np.unique(valores).size <= 1:
+        return np.full(dias_futuros, max(prom_reciente, 0.0)), "Pocos datos variados; se usó el promedio reciente."
+
+    if modelo_elegido == "Regresión Lineal":
+        X_hist = _features_calendario(serie_diaria.index, 0)
+        X_fut = _features_calendario(fechas_futuras, n)
+        modelo = LinearRegression()
+        modelo.fit(X_hist, valores)
+        return np.clip(modelo.predict(X_fut), 0, None), None
+
+    if modelo_elegido == "Random Forest":
+        X_hist = _features_calendario(serie_diaria.index, 0)
+        X_fut = _features_calendario(fechas_futuras, n)
+        modelo = RandomForestRegressor(n_estimators=150, random_state=42)
+        modelo.fit(X_hist, valores)
+        return np.clip(modelo.predict(X_fut), 0, None), None
+
+    if modelo_elegido == "ARIMA":
+        try:
+            orden = (2, 1, 1) if n >= 14 else (1, 1, 0)
+            ajuste = ARIMA(serie_diaria, order=orden).fit()
+            pron = ajuste.forecast(steps=dias_futuros)
+            return np.clip(np.asarray(pron, dtype=float), 0, None), None
+        except Exception as e:
+            return np.full(dias_futuros, max(prom_reciente, 0.0)), f"ARIMA usó respaldo ({e})."
+
+    if modelo_elegido == "LSTM":
+        if not LSTM_DISPONIBLE:
+            return np.full(dias_futuros, max(prom_reciente, 0.0)), "Keras no disponible; se usó promedio reciente."
+        pasos = min(7, max(n - 2, 1))
+        if n <= pasos + 1:
+            return np.full(dias_futuros, max(prom_reciente, 0.0)), "Pocos datos para LSTM; se usó promedio reciente."
+        try:
+            scaler = MinMaxScaler(feature_range=(0, 1))
+            esc = scaler.fit_transform(valores.reshape(-1, 1))
+            X_seq, y_seq = [], []
+            for i in range(len(esc) - pasos):
+                X_seq.append(esc[i : i + pasos, 0])
+                y_seq.append(esc[i + pasos, 0])
+            X_arr = np.array(X_seq).reshape((-1, pasos, 1))
+            y_arr = np.array(y_seq)
+
+            modelo_lstm = Sequential([
+                LSTM(24, return_sequences=False, input_shape=(pasos, 1)),
+                Dense(1),
+            ])
+            modelo_lstm.compile(optimizer="adam", loss="mse")
+            es = EarlyStopping(monitor="loss", patience=2, restore_best_weights=True)
+            modelo_lstm.fit(X_arr, y_arr, epochs=12, batch_size=min(16, len(X_arr)), verbose=0, callbacks=[es])
+
+            ventana = esc[-pasos:].copy()
+            fut_esc = []
+            for _ in range(dias_futuros):
+                sig = float(modelo_lstm.predict(ventana.reshape((1, pasos, 1)), verbose=0)[0, 0])
+                fut_esc.append(sig)
+                ventana = np.roll(ventana, -1)
+                ventana[-1] = sig
+            pred = scaler.inverse_transform(np.array(fut_esc).reshape(-1, 1)).flatten()
+            return np.clip(pred, 0, None), None
+        except Exception as e:
+            return np.full(dias_futuros, max(prom_reciente, 0.0)), f"LSTM usó respaldo ({e})."
+
+    return np.full(dias_futuros, max(prom_reciente, 0.0)), None
+
+
+def clasificar_estado_y_prioridad(
+    stock_disp: float,
+    aviso_minimo: float,
+    pedir_sugerido: float,
+    demanda_horizonte: float,
+    demanda_semanal_ia: float,
+    limite_exceso: float,
+) -> tuple[str, str]:
+    es_exceso = (demanda_semanal_ia > 0 and stock_disp > demanda_semanal_ia * limite_exceso) or (
+        demanda_semanal_ia == 0 and stock_disp > 0
+    )
+    if es_exceso and pedir_sugerido <= 0:
+        return "Exceso", "No pedir"
+    if stock_disp <= aviso_minimo or pedir_sugerido >= max(demanda_horizonte * 0.5, 1):
+        return "Falta", "Urgente"
+    if pedir_sugerido > 0:
+        return "Falta", "Urgente"
+    return "Normal", "Vigilar"
+
+
+def evaluar_dataset_con_ia(
+    df: pd.DataFrame,
+    info: dict,
+    modelo_elegido: str,
+    dias_futuros: int,
+    colchon_pct: float,
+    limite_exceso: float,
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, pd.Series], list[str]]:
+    fecha_max = df["Fecha"].max()
+    fechas_futuras = pd.date_range(start=fecha_max + pd.Timedelta(days=1), periods=dias_futuros, freq="D")
+
+    if info["tiene_producto"]:
+        productos = sorted(df["Producto"].astype(str).unique().tolist())
+        grupos = [(prod, df[df["Producto"].astype(str) == prod]) for prod in productos]
+    else:
+        grupos = [("Total", df)]
+
+    filas_decision = []
+    pronosticos_por_item: dict[str, pd.Series] = {}
+    avisos = []
+
+    for nombre_item, sub_df in grupos:
+        serie_diaria = construir_serie_diaria(sub_df)
+        pred_fut, aviso = pronosticar_serie_ia(serie_diaria, fechas_futuras, modelo_elegido)
+        if aviso:
+            avisos.append(f"{nombre_item}: {aviso}")
+
+        serie_fut = pd.Series(pred_fut, index=fechas_futuras, name=nombre_item)
+        pronosticos_por_item[nombre_item] = serie_fut
+
+        demanda_horizonte = float(np.sum(pred_fut))
+        demanda_diaria_ia = demanda_horizonte / max(dias_futuros, 1)
+
+        stock_disp = float(sub_df["Stock"].iloc[-1]) if info["tiene_stock"] else 0.0
+        demora = float(sub_df["Demora"].mean()) if info["tiene_demora"] else 7.0
+        precio = float(sub_df["Precio"].iloc[-1]) if info["tiene_precio"] else 0.0
+
+        extra_demora = demanda_diaria_ia * demora * colchon_pct
+        aviso_minimo = (demanda_diaria_ia * demora) + extra_demora
+        pedir = int(max(round(demanda_horizonte + extra_demora - stock_disp), 0))
+
+        demanda_semanal_ia = demanda_diaria_ia * 7.0
+        estado, prioridad = clasificar_estado_y_prioridad(
+            stock_disp=stock_disp,
+            aviso_minimo=aviso_minimo,
+            pedir_sugerido=pedir,
+            demanda_horizonte=demanda_horizonte,
+            demanda_semanal_ia=demanda_semanal_ia,
+            limite_exceso=limite_exceso,
+        )
+
+        unidades_vendidas_estimadas = int(round(demanda_horizonte))
+        dinero_ganado = round(unidades_vendidas_estimadas * precio, 2) if info["tiene_precio"] else 0.0
+
+        fila = {
+            "Producto": nombre_item,
+            "Tienes hoy": int(round(stock_disp)),
+            "Tarda en llegar (días)": int(round(demora)),
+            "Unidades/día (IA)": int(round(demanda_diaria_ia)),
+            f"Vas a vender en {dias_futuros}d": unidades_vendidas_estimadas,
+            "Pedir hoy": pedir,
+            "Estado": estado,
+            "Prioridad": prioridad,
+        }
+        if info["tiene_precio"]:
+            fila["Dinero ganado (USD)"] = dinero_ganado
+            fila["Costo pedido (USD)"] = round(pedir * precio, 2)
+        filas_decision.append(fila)
+
+    tabla_decisiones = pd.DataFrame(filas_decision)
+
+    df_pronostico = pd.DataFrame({"Fecha futura": fechas_futuras.strftime("%Y-%m-%d")})
+    for nombre_item, serie_fut in pronosticos_por_item.items():
+        df_pronostico[nombre_item] = np.round(serie_fut.to_numpy(), 0).astype(int)
+    if len(pronosticos_por_item) > 1:
+        df_pronostico["Total"] = np.round(
+            sum(s.to_numpy() for s in pronosticos_por_item.values()), 0
+        ).astype(int)
+
+    return tabla_decisiones, df_pronostico, pronosticos_por_item, avisos
+
+
+def mostrar_preguntas():
+    st.title("Consultas")
+    categoria = st.selectbox(
+        "Tema",
+        ["Consulta general", "Modelos de IA", "Inventario y alertas", "Soporte técnico"],
+    )
+    pregunta = st.text_area("Consulta")
+    correo = st.text_input("Correo")
+
+    if st.button("Guardar consulta"):
+        if pregunta.strip():
+            conn = sqlite3.connect(DB_FILE)
+            cur = conn.cursor()
+            cur.execute(
+                "CREATE TABLE IF NOT EXISTS questions (id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT, question TEXT, email TEXT)"
+            )
+            cur.execute(
+                "INSERT INTO questions (category, question, email) VALUES (?, ?, ?)",
+                (categoria, pregunta.strip(), correo.strip()),
+            )
+            conn.commit()
+            conn.close()
+            st.success("Consulta registrada.")
+        else:
+            st.error("Escribe una consulta antes de guardar.")
+
+
+def mostrar_acerca_de():
+    st.title("Metodología")
+    video_idea = ruta_recurso("animation-of-brainstorming-idea-business.mp4")
+    if video_idea:
+        st.video(video_idea, start_time=0, autoplay=True, loop=True, muted=True)
+
+    video_estrategia = ruta_recurso("an animation of a business strategy.mp4")
+    if video_estrategia:
+        st.subheader("Reposición")
+        st.video(video_estrategia, start_time=0, autoplay=True, loop=True, muted=True)
+
+
+def app_principal():
+    logo_path = ruta_recurso("logo2.png") or ruta_recurso("logo1.png")
+    banner_path = ruta_recurso("banner3.jpeg")
+
+    col_logo, col_titulo = st.columns([1, 8])
+    with col_logo:
+        if logo_path:
+            st.image(logo_path, width=90)
+    with col_titulo:
+        st.title("Definidor de Inventario")
+
+    if banner_path:
+        st.image(banner_path, use_column_width=True)  # type: ignore[call-overload]
+
+    csv_plantilla = (",".join(COLUMNAS_PLANTILLA) + "\n").encode("utf-8")
+    col_tpl, col_ref = st.columns([1, 1])
+    with col_tpl:
+        st.download_button(
+            "Descargar plantilla CSV",
+            data=csv_plantilla,
+            file_name="plantilla_inventario.csv",
+            mime="text/csv",
+        )
+    with col_ref:
+        if st.button("Ver ejemplo" if not st.session_state.show_data else "Ocultar ejemplo"):
+            st.session_state.show_data = not st.session_state.show_data
 
     if st.session_state.show_data:
-        col1, col2 = st.columns(2)
-    
-        with col1:
-            st.write("### External Factors Dataset")
-            st.dataframe(external_factors_df)
+        st.dataframe(
+            pd.DataFrame({
+                "Fecha": ["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04"],
+                "Producto": ["Arroz 1kg", "Arroz 1kg", "Leche 1L", "Leche 1L"],
+                "Ventas": [12, 15, 20, 18],
+                "Stock": [25, 10, 8, 5],
+                "Demora": [3, 3, 2, 2],
+                "Precio": [1.40, 1.40, 1.05, 1.05],
+            }),
+            use_container_width=True,
+            hide_index=True,
+        )
 
-        with col2:
-            st.write("### Customer Info Dataset")
-            st.write("Edit the Customer Info dataset as needed and use it for predictions.")
-            edited_customer_info_df = st.data_editor(customer_info_df, 
-                                           num_rows="dynamic", 
-                                           use_container_width=True)
-
-        st.markdown("<br>" * 2, unsafe_allow_html=True)
-    
-    # User-side data upload (shopkeepers, retailers, etc.)
-    st.subheader("Upload Sales Data (Max 5 CSV/XLSX files)")
-    uploaded_files = st.file_uploader("Upload datasets (CSV/XLSX)", type=["csv", "xlsx"], accept_multiple_files=True)
-    st.markdown("<p style='font-family: Arial; font-size: 18px; color: tomato; text-align: center'>[NOTE]: The  uploaded  dataset/s  must  contain  'Sales  related column'  and  'Date  related  column'</p>", unsafe_allow_html=True)
-    
-    if uploaded_files:
-        if len(uploaded_files) > 5:
-            st.error("You can upload a maximum of 5 files only.")
-        else:
-            datasets = {}
-            total_size = 0
-            for uploaded_file in uploaded_files:
-                if uploaded_file.size > 0:
-                    try:
-                        if uploaded_file.name.endswith('.csv'):
-                            raw_data = uploaded_file.read(10000)
-                            encoding = chardet.detect(raw_data)['encoding']
-                            uploaded_file.seek(0)  # Reset file pointer
-                            total_size += uploaded_file.size
-                            datasets[uploaded_file.name] = pd.read_csv(uploaded_file)
-                        elif uploaded_file.name.endswith('.xlsx'):
-                            datasets[uploaded_file.name] = pd.read_excel(uploaded_file)
-                    except pd.errors.EmptyDataError:
-                        st.error(f"{uploaded_file.name} is empty or has no columns to parse.")
-                    except UnicodeDecodeError:
-                        st.warning(f"Failed to read {uploaded_file.name} with default encoding. Trying with ISO-8859-1.")
-                        datasets[uploaded_file.name] = pd.read_csv(uploaded_file, encoding='ISO-8859-1')
-                    except Exception as e:
-                        st.error(f"Error loading {uploaded_file.name}: {e}")
-                else:
-                    st.error(f"{uploaded_file.name} is an empty file.")                   
-
-            # Displaying data preview
-            for name, data in datasets.items():
-                st.write(f"**{name}**")
-                st.write("Here is a preview of your dataset:")
-                st.write(data.head())
-
-            # Evaluate data size
-            total_size = sum([df.memory_usage().sum() for df in datasets.values()])
-            st.write(f"**Total size of data: {total_size / (1024 ** 2):.2f} MB**")
-
-            # Handle session state for evaluation and model selection
-            if "evaluated" not in st.session_state:
-                st.session_state.evaluated = False
-            
-            # Provide an evaluation button
-            evaluate_button = st.button("Evaluate Data")
-            st.markdown("<br>" * 1, unsafe_allow_html=True)
-
-            if evaluate_button or st.session_state.evaluated:
-                st.session_state.evaluated = True
-                st.write("Performing Inventory Optimization and Sales Prediction...")  
-
-                tab1, tab2, tab3, tab4, tab5 = st.tabs(["Dataset 1", "Dataset 2", "Dataset 3", "Dataset 4", "Dataset 5"])
-                datasets_list = list(datasets.items())
-                for index, (name, dataset) in enumerate(datasets_list):
-                    current_tab = tab1 if index == 0 else tab2 if index == 1 else tab3 if index == 2 else tab4 if index == 3 else tab5
-                    
-                    with current_tab:
-                        st.markdown("<br>" * 1, unsafe_allow_html=True)
-                        # Inventory Optimization
-                        st.subheader("Inventory Optimization")
-                        safety_stock_level = st.slider("Select Safety Stock Level", min_value=100, max_value=1000, value=300, key=f"safety_stock_{name}")
-                        lead_time = 7
-                        possible_sales_columns = [
-                            # General Sales and Quantity Terms
-                            'Sales', 'sales', 'SalesQuantity', 'salesquantity', 'quantity_sold', 'QuantitySold', 'quantitysold', 'ProjectedSales', 'projected_sales',
-                            'TotalSales', 'totalsales', 'TotalQuantity', 'totalquantity', 'Quantity', 'quantity', 'ExpectedSales', 'expected_sales', 'HistoricalSales', 'historical_sales',
-
-                            # Sales Revenue and Units Sold Terms
-                            'Revenue', 'revenue', 'SalesRevenue', 'salesrevenue', 'GrossSales', 'grosssales', 'NetSales', 'netsales',
-                            'UnitsSold', 'unitssold', 'ItemsSold', 'itemssold', 'VolumeSold', 'volumesold',
-                            
-                            # Demand Forecast Terms
-                            'DemandForecast', 'demandforecast', 'SalesForecast', 'salesforecast', 'ForecastQuantity', 'forecastquantity',
-                            'ForecastSales', 'forecastsales', 'PredictedSales', 'predictedsales', 'ProjectedDemand', 'projecteddemand',
-                            'ExpectedDemand', 'expecteddemand', 'FutureDemand', 'futuredemand', 'ForecastedDemand', 'forecasted_demand',
-
-                            # Supply Chain and Order Terms
-                            'OrderQuantity', 'orderquantity', 'ReorderQuantity', 'reorder_quantity', 'Backorder', 'backorder', 'OnOrder', 'onorder', 'PendingOrders', 'pendingorders',
-                            'ReplenishmentQuantity', 'replenishmentquantity', 'FulfilledOrders', 'fulfilledorders', 'ShippedQuantity', 'shippedquantity',
-                            'OrderFulfillment', 'orderfulfillment', 'StockQuantity', 'stockquantity', 'PurchaseQuantity', 'purchase_quantity',
-
-                            # Specific Business Terms
-                            'RetailSales', 'retailsales', 'WholesaleSales', 'wholesalesales', 'DistributorSales', 'distributorsales',
-                            'DealerSales', 'dealersales', 'ShopkeeperSales', 'shopkeepersales', 'ManufacturerSales', 'manufacturersales',
-    
-                            # Other Possible Terms Related to Inventory and Demand
-                            'Dollars', 'dollars', 'Profit', 'profit', 'Rupees', 'rupees', 'Amount', 'amount', 'Demand', 'demand', 'DemandQuantity', 'demandquantity', 'Supply', 'supply', 'SalesVolume', 'salesvolume', 'MarketDemand', 'marketdemand',
-                            'SeasonalDemand', 'seasonaldemand', 'CustomerOrders', 'customerorders', 'OrderVolume', 'ordervolume',
-                            'OrderDemand', 'orderdemand', 'SalesTarget', 'salestarget', 'SalesVolume', 'salesvolume', 'InventoryLevel', 'inventory_level', 'StockLevel', 'stock_level', 'Backlog', 'backlog',                 
-                        ]
-                        sales_column = next((col for col in possible_sales_columns if col in dataset.columns), None)
-
-                        if sales_column:
-                            dataset.rename(columns={sales_column: 'Sales'}, inplace=True)
-                            dataset['Reorder Level'] = np.where(dataset['Sales'] < safety_stock_level, "Reorder", "Sufficient")
-            
-                            st.write(f"Reorder Level for {name}:")
-                            st.write(dataset[['Sales', 'Reorder Level']].head())
-            
-                            # Inventory Optimization Models (Before Date Processing)
-                            st.write(f"Safety Stock Level selected: {safety_stock_level}")
-
-                            selectbox_key = f"selectbox_model_{name}"
-                            selected_model = st.selectbox("Select Model for Inventory Optimization", options=["Random Forest", "ARIMA"], index=0, key=selectbox_key)
-                            if selected_model == "Random Forest":
-                                if 'Sales' in dataset.columns:
-                                    X = dataset.index.to_frame(name='Day')  # Use index as feature for simple prediction
-                                    y = dataset['Sales']
-                                    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-                    
-                                    # Random Forest Model
-                                    rf_model = RandomForestRegressor(n_estimators=100, random_state=42)
-                                    rf_model.fit(X_train, y_train)
-                    
-                                    # Predict over lead time to estimate Reorder Point
-                                    lead_time_sales_rf = rf_model.predict([[i] for i in range(1, lead_time + 1)])
-                                    avg_forecast_rf = lead_time_sales_rf.mean()
-                                    safety_stock_rf = 1.65 * (dataset['Sales'].std() * np.sqrt(lead_time))
-                                    reorder_point_rf = avg_forecast_rf + safety_stock_rf
-
-                                    st.subheader(f"Random Forest Recommended Reorder Point for {name}")
-                                    st.write("Random Forest Safety Stock Level:", safety_stock_rf)
-                                    st.write("Random Forest Reorder Point:", reorder_point_rf)
-                    
-                            elif selected_model == "ARIMA":
-                                try:
-                                    arima_model = ARIMA(dataset['Sales'], order=(5, 1, 0))  # Adjust (p, d, q) as needed
-                                    arima_results = arima_model.fit()
-                    
-                                    # Calculate Safety Stock for lead time with ARIMA forecast variability
-                                    forecast_arima = arima_results.forecast(steps=lead_time)
-                                    avg_forecast = forecast_arima.mean()
-                                    safety_stock_arima = 1.65 * (forecast_arima.std() * np.sqrt(lead_time))
-                                    reorder_point_arima = avg_forecast + safety_stock_arima
-
-                                    st.subheader(f"ARIMA Recommended Safety Stock Level for {name}")
-                                    st.write("ARIMA Safety Stock Level:", safety_stock_arima)
-                                    st.write("ARIMA Reorder Point:", reorder_point_arima)               
-                                except Exception as e:
-                                    st.warning("ARIMA model encountered an issue.")
-                                    st.error(e)
-        
-                        else:
-                            st.warning(f"Sales column not found in the dataset {name}. Please upload a dataset that contains sales column.")
-                            
-                        st.markdown("<br>", unsafe_allow_html=True)    
-                        # Ensure dataset has been loaded
-                        if len(datasets) > 0:
-                            possible_date_columns = [
-                            'date', 'datetime', 'timestamp', 'time', 
-                            'order date', 'Order Date', 'Order_Date', 
-                            'purchasedate', 'PurchaseDate', 'purchase date', 'Purchase Date', 
-                            'sale date', 'Sale Date', 
-                            'transaction date', 'Transaction Date', 
-                            'ship date', 'Ship Date', 
-                            'invoice date', 'Invoice Date',
-                            'paydate', 'PayDate', 'pay date', 'Pay Date', 
-                            'payment date', 'Payment Date', 
-                            'dispatch date', 'Dispatch Date', 
-                            'delivery date', 'Delivery Date', 
-                            'saledate', 'SaleDate', 'sale date', 'Sale Date', 
-                            'date of sale', 'Date Of Sale', 
-                            'sold date', 'Sold Date', 
-                            'event date', 'Event Date', 
-                            'start date', 'Start Date', 
-                            'end date', 'End Date', 
-                            'close date', 'Close Date',
-                            'salesdate', 'SalesDate' 
-                            'registration date', 'Registration Date', 
-                            'signup date', 'Signup Date', 
-                            'login date', 'Login Date', 
-                            'last purchase date', 'Last Purchase Date', 
-                            'last login date', 'Last Login Date', 
-                            'fiscal year', 'Fiscal Year', 
-                            'reporting date', 'Reporting Date', 
-                            'report date', 'Report Date', 
-                            'due date', 'Due Date', 
-                            'last updated', 'Last Updated', 
-                            'expiry date', 'Expiry Date', 
-                            'effective date', 'Effective Date', 
-                            'date of birth', 'Date of Birth'
-                            ]
-                            normalized_possible_dates = [col.lower().replace(' ', '_') for col in possible_date_columns]
-
-                            # Check if a column related to Date exists
-                            date_column = None
-                            for col in dataset.columns:
-                                normalized_col = col.lower().replace(' ', '_')
-                                if normalized_col in normalized_possible_dates:
-                                    date_column = col  # Store the actual column name from the dataset
-                                    break 
-                        
-                            if date_column is None:
-                                st.error(f"No Date-related column found in the {name} dataset. Upload valid dataset.")
-                                continue
-                            else:                                # Convert the identified date column to datetime format with dayfirst=True
-                                dataset[date_column] = pd.to_datetime(dataset[date_column], dayfirst=True, errors='coerce')
-                                dataset['DayOfYear'] = dataset[date_column].dt.dayofyear
-
-                                with current_tab:
-                                    st.subheader(f"Date Processing for {name}")
-                                    st.success(f"Successfully processed the dataset with {date_column} as the date-related column.")
-                                    st.write(dataset[['DayOfYear', date_column]].head())
-                                    st.markdown("<br>" * 1, unsafe_allow_html=True)
-                                # Sales Prediction
-                                if 'Sales' in dataset.columns:
-                                    X = dataset[['DayOfYear']]
-                                    y = dataset['Sales']
-                                    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42) # Optional: Debugging check
-
-                                    with current_tab:
-                                        name = f"Dataset {index + 1}"
-                                        st.subheader(f"Sales prediction for {name}")
-                                        
-                                        selected_model = st.selectbox(
-                                            f"Choose a forecasting model for {name}:", ["None", "Linear Regression", "Random Forest", "ARIMA", "LSTM (Long-Short-Term-Memory)"],
-                                            key = f"model_{index}"
-                                        )
-
-                                        if selected_model != "None":
-                                            model = None
-                                            y_pred = None
-                                            y_pred_rescaled = None
-                                            y_test_rescaled = y_test    
-
-                                            # Linear regression model
-                                            if selected_model == "Linear Regression":
-                                                model = LinearRegression()
-                                                model.fit(X_train, y_train)
-                                                y_pred = model.predict(X_test)
-                                                y_pred_rescaled = y_pred  
-
-                                                # Linear Regression specific recommendation
-                                                st.subheader("Sales Recommendations")
-                                                st.write(f"Model: {selected_model}")
-                                                st.write("""
-                                                    Recommendation:  Linear regression suggests that the sales trend is relatively stable. 
-                                                    Based on this model, consider using previous sales data to project inventory needs 
-                                                    for the future. Adjust inventory based on seasonal sales patterns.
-                                                """)
-
-                                            elif selected_model == "Random Forest":
-                                                model = RandomForestRegressor(n_estimators=100, random_state=42)
-                                                model.fit(X_train, y_train)
-                                                y_pred = model.predict(X_test)
-                                                y_pred_rescaled = y_pred 
-
-                                                st.subheader("Sales Recommendations")
-                                                st.write(f"Model: {selected_model}")
-                                                st.write("""
-                                                    Recommendation:  The Random Forest model is sensitive to fluctuations in sales, 
-                                                    which means it captures potential surges in demand or downturns. Based on this model, 
-                                                    you might want to keep a buffer stock to accommodate unexpected sales increases. 
-                                                    Consider promotions during predicted high-demand periods to maximize revenue.
-                                                """)
-
-                                            elif selected_model == "ARIMA":
-                                                y_train_series = dataset.set_index(date_column)['Sales']  # Set the date column as index for time series
-                                                arima_model = ARIMA(y_train_series, order=(5, 1, 0))
-                                                model = arima_model.fit()  # Fitting the model
-                                                y_pred = model.forecast(steps=len(X_test)) 
-                                                y_pred_rescaled = y_pred  # Assuming ARIMA predicts in the original scale of sales
-
-                                                st.subheader("Sales Recommendations")
-                                                st.write(f"Model: {selected_model}")
-                                                st.write("""
-                                                    Recommendation:  ARIMA detects seasonal trends and cyclical patterns in your sales data. 
-                                                    If the forecast predicts sales growth in certain months, consider ramping up production or 
-                                                    inventory. Conversely, if sales are expected to dip, adjust marketing and sales strategies 
-                                                    to counteract the decline.
-                                                """)
-                            
-                                            elif selected_model == "LSTM (Long-Short-Term-Memory)":
-                                                # LSTM model for time series forecasting
-                                                scaler = MinMaxScaler(feature_range=(0, 1))
-                                                scaled_data = scaler.fit_transform(dataset[['Sales']].values)
-
-                                                time_steps = 10  # Adjust as needed
-                                                X, y = [], []
-
-                                                for i in range(len(scaled_data) - time_steps):
-                                                    X.append(scaled_data[i:i+time_steps, 0])
-                                                    y.append(scaled_data[i+time_steps, 0])
-
-                                                X, y = np.array(X), np.array(y)
-
-                                                # Reshape X for LSTM (samples, time_steps, features)
-                                                X = X.reshape((X.shape[0], X.shape[1], 1))
-
-                                                # Split data
-                                                X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-
-                                                # Build LSTM model
-                                                model = Sequential()
-                                                model.add(LSTM(20, return_sequences=False, input_shape=(time_steps, 1)))
-                                                model.add(Dense(1))
-
-                                                # Compile model
-                                                model.compile(optimizer='adam', loss='mean_squared_error')
-
-                                                # Train the model
-                                                model.fit(X_train, y_train, epochs=5, batch_size=32, validation_data=(X_test, y_test))
-
-                                                # Perform predictions for the test data
-                                                y_pred = model.predict(X_test)
-
-                                                # Rescale the predictions back to the original scale
-                                                y_pred_rescaled = scaler.inverse_transform(y_pred)
-                                                y_test_rescaled = scaler.inverse_transform(y_test.reshape(-1, 1))
-
-                                                # Early stopping to prevent overtraining
-                                                early_stop = EarlyStopping(monitor='loss', patience=2, restore_best_weights=True)
-
-                                                # LSTM specific recommendation
-                                                st.subheader("Sales Recommendations")
-                                                st.write(f"Model: {selected_model}")
-                                                st.write("""
-                                                        Recommendation:  LSTM is great for capturing longer-term dependencies in your sales data. 
-                                                        This model can detect long-range patterns, such as yearly seasonality. Based on this, 
-                                                        it's recommended to optimize both short-term and long-term sales strategies. 
-                                                        For example, if sales are expected to increase over several months, consider promotional 
-                                                        events or product launches.
-                                                """)
-                                    
-                                            if y_pred_rescaled is not None and y_test_rescaled is not None:
-                                                # Flatten arrays for plotting
-                                                y_test_rescaled_flat = np.array(y_test_rescaled).flatten()
-                                                y_pred_rescaled_flat = np.array(y_pred_rescaled).flatten()
-
-                                                # Visualize prediction
-                                                fig = go.Figure(data=go.Scatter(x=y_test_rescaled_flat, y=y_pred_rescaled_flat, mode='markers'))
-                                                fig.update_layout(
-                                                    title="Predicted vs Actual Sales",
-                                                    xaxis_title="Actual Sales",
-                                                    yaxis_title="Predicted Sales"
-                                                )
-                                                st.plotly_chart(fig)
-
-                                                # 8. Model Suggestions for large datasets
-                                                total_size = dataset.memory_usage(deep=True).sum()
-                                                if total_size > 50 * (1024 ** 2):  # if dataset is larger than 50MB
-                                                    st.warning("Your dataset is large. For better performance, consider using models like LSTM or XGBoost.")
-                                                    continue
-
-                                            st.markdown("<br>" * 1, unsafe_allow_html=True)
-                                            st.subheader("Future Sales Forecast")
-                                            forecast_days = st.slider(f"Select days for future forecast for {name}", 1, 30, 7, key = f"forecast_days_{index}")
-                                            # Future Sales Forecast for LSTM
-                                            if selected_model == "LSTM (Long-Short-Term-Memory)":
-                                                # Prepare for future prediction using the last available time window from the dataset
-                                                last_sequence = scaled_data[-time_steps:]  # Using the last `time_steps` rows
-
-                                                future_predictions = []
-                                                for _ in range(forecast_days):
-                                                    last_sequence_reshaped = last_sequence.reshape((1, time_steps, 1))
-        
-                                                    # Predict the next value
-                                                    next_prediction = model.predict(last_sequence_reshaped)[0, 0]
-                                                    future_predictions.append(next_prediction)
-                                                    last_sequence = np.roll(last_sequence, -1)
-                                                    last_sequence[-1] = next_prediction
-
-                                                # Rescale the predictions back to the original scale
-                                                future_predictions_rescaled = scaler.inverse_transform(np.array(future_predictions).reshape(-1, 1))
-                                                # Generate future dates
-                                                future_dates = pd.date_range(start=dataset[date_column].max(), periods=forecast_days + 1, freq='D')[1:]
-
-                                                # Create a DataFrame with the forecasted sales
-                                                forecast_df = pd.DataFrame({'Date': future_dates, 'Forecasted Sales': future_predictions_rescaled.flatten()})
-
-                                                st.write("Forecasted Sales for the next few days:")
-                                                st.write(forecast_df)
-
-                                            # Handle forecasting for Linear Regression, Random Forest, and ARIMA models
-                                            elif selected_model in ["Linear Regression", "Random Forest", "ARIMA"]:
-                                                future_X = pd.DataFrame({
-                                                    'DayOfYear': [(X['DayOfYear'].max() + i) % 365 for i in range(forecast_days)]
-                                                })
-
-                                                if selected_model == "ARIMA":
-                                                    future_pred = model.forecast(steps=forecast_days)
-
-                                                else:  # Linear Regression or Random Forest
-                                                    future_pred = model.predict(future_X)
-
-                                                # Generate future dates
-                                                future_dates = pd.date_range(start=dataset[date_column].max(), periods=forecast_days + 1, freq='D')[1:]
-
-                                                date_column = col  
-                                                dataset[date_column] = pd.to_datetime(dataset[date_column])  # Ensure it's in datetime format
-                                                future_dates = pd.date_range(start=dataset[date_column].max(), periods=forecast_days + 1, freq='D')[1:]
-
-                                                # Create a DataFrame with the forecasted sales
-                                                forecast_df = pd.DataFrame({'Date': future_dates, 'Forecasted Sales': future_pred})
-
-                                                st.write("Forecasted Sales for the next few days:")
-                                                st.write(forecast_df)
-                                                st.markdown("<br>" * 1, unsafe_allow_html=True)
-
-                                            st.download_button(f"Download Forecast Data", forecast_df.to_csv(index=False), file_name="forecasted_sales_{name}.csv", key=f"download_{name}_{index}")
-                                else:
-                                    st.error("Please add Sales column in your dataset for performing sales predictions.")
-                                    continue
-                        else: 
-                            print("No datasets uploaded!")
-
-def show_about():
-    st.title("About This App📉")
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.subheader("Sales Prediction Models:")
-    st.write("""
-        
-    In this application, we use a variety of machine learning models for sales predictions. Here's a breakdown of the models:
-
-    1. **Linear Regression**:
-       - Assumes a linear relationship between features and sales.
-        
-    2. **Random Forest**:
-       - A robust ensemble model that aggregates results from multiple decision trees.
-        
-    3. **ARIMA (AutoRegressive Integrated Moving Average)**:
-       - A time series model for detecting trends and seasonality.
-
-    4. **LSTM (Long Short-Term Memory)**:
-       - Captures long-term dependencies in time series data.
-    """)    
-    
-    st.write("---")
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.subheader("**Inventory Optimization Models**:")
-    st.write("""
-             
-    This app also provides inventory optimization using machine learning models. Here’s an overview of the models used:
-
-    1. **Random Forest for Inventory Optimization**:
-       - Uses a machine learning approach to forecast sales for a specified lead time.
-       - Helps in calculating reorder points by considering historical sales data and variability.
-       - Safety Stock Level: Accounts for variability in demand to ensure stock is sufficient.
-
-    2. **ARIMA for Inventory Optimization**:
-       - A time series forecasting model specifically tailored for sequential data.
-       - It estimates future demand over the lead time, helping to establish reorder points.
-       - Safety Stock Level: Calculates safety stock to account for demand fluctuations during the lead time.
-    """)
-
-    st.write("---")
-    st.subheader("**User Management**:")
-    st.write("""         
-    - Secure login and signup are implemented using hashed passwords.
-    - Users can update passwords, and session management is included to ensure data security.
-    """)
-    st.write("---")
-    st.subheader("**Future Improvements**:")
-    st.write("""   
-    - We're working on incorporating external factors like marketing campaigns and holidays.
-    - New models like **XGBoost** and **Prophet** are in development for more accurate predictions.
-    """)
-    st.write("")
-    st.video("animation-of-brainstorming-idea-business.mp4", start_time=0,
-        autoplay=True,     
-        loop=True,         
-        muted=True
+    st.subheader("Archivos")
+    archivos = st.file_uploader(
+        "Selecciona CSV o XLSX",
+        type=["csv", "xlsx"],
+        accept_multiple_files=True,
     )
 
-def show_ask_question():
-    st.title("Ask a Question")
-    category = st.selectbox("Select Category of Your Question", 
-                            ["General Inquiry", "Sales Prediction Models", "Inventory Optimization", "User Account", "Technical Support"])
-    question = st.text_area("Ask your question here:")
-    user_email = st.text_input("Your Email (optional, if you want a direct response):")
+    if not archivos:
+        return
 
-    st.write("")
-    col1, col2, col3, col4 = st.columns([1,1,2,1])
-    with col3:
-        if st.button("Submit Question"):
-            if question:
-                # Add logic to store the question in the database with category and optional contact info
-                conn = sqlite3.connect("user_data.db")
-                cursor = conn.cursor()
-                cursor.execute("CREATE TABLE IF NOT EXISTS questions (id INTEGER PRIMARY KEY, category TEXT, question TEXT, email TEXT)")
-                cursor.execute("INSERT INTO questions (category, question, email) VALUES (?, ?, ?)", (category, question, user_email))
-                conn.commit()
-                conn.close()
+    if len(archivos) > 5:
+        st.error("Solo puedes subir hasta 5 archivos.")
+        return
 
-                st.success("Your question has been submitted. We'll get back to you soon!")
+    datasets = {}
+    for archivo in archivos:
+        try:
+            if archivo.name.lower().endswith(".csv"):
+                datasets[archivo.name] = pd.read_csv(archivo)
             else:
-                st.error("Please enter a question before submitting.")
+                datasets[archivo.name] = pd.read_excel(archivo)
+        except Exception as e:
+            st.error(f"No se pudo leer {archivo.name}: {e}")
 
-    st.markdown("<br><br>", unsafe_allow_html=True)
-    st.subheader("Frequently Asked Questions")
-    st.write("""
-    **Q: What models are used in the sales prediction section?**
-    """)
-    st.write("A: We use Linear Regression, Random Forest, ARIMA, and LSTM for sales predictions.")
-    
-    st.write("**Q: How do I reset my password?**")
-    st.write("A: Use the 'Forgot Password' option on the login page to reset your password.")
-    
-    st.write("**Q: What is the purpose of the inventory optimization feature?**")
-    st.write("""A: It helps businesses maintain sufficient stock levels by recommending reorder points and safety stock levels.
-    """) 
+    if not datasets:
+        return
 
-    if st.session_state.get("user_logged_in"):
-        st.subheader("Your Past Questions")
-        conn = sqlite3.connect("user_data.db")
-        cursor = conn.cursor()
-        cursor.execute("SELECT category, question FROM questions WHERE email=?", (st.session_state.get("user_email"),))
-        questions = cursor.fetchall()
-        conn.close()
-        
-        if questions:
-            for cat, ques in questions:
-                st.write(f"- **Category**: {cat}")
-                st.write(f"  **Question**: {ques}")
-        else:
-            st.info("You haven't submitted any questions yet.")
+    if st.button("Calcular"):
+        st.session_state.evaluated = True
 
-def show_feedback():
-    st.title("We Value Your Feedback")
-    st.subheader("Rate Your Experience")
-    st.write("How would you rate your experience with our Sales Predictions App?")
-    
+    if not st.session_state.evaluated:
+        return
 
-    if 'rating' not in st.session_state:
-        st.session_state.rating = 0
+    pestanas = st.tabs(list(datasets.keys()))
+    for pestana, (nombre_archivo, df_crudo) in zip(pestanas, datasets.items()):
+        with pestana:
+            df, info, hay_negativos, fechas_descartadas = limpiar_y_validar_dataset(df_crudo)
 
-    col1, col2, col3, col4, col5 = st.columns(5)
-    star_button_css = """
-        <style>
-            /* Styling the star buttons based on the key */
-            div[data-testid="star1"] button {
-                background-color: #C0C0C0; /* Silver color */
-                font-size: 2em;
-                border: none;
-                cursor: pointer;
-                border-radius: 5px;
-                padding: 10px;
-            }
-            div[data-testid="star1"] button:hover {
-                background-color: #A9A9A9; /* Darker silver on hover */
-            }
+            if hay_negativos:
+                st.warning("Había números negativos; se cambiaron a 0 para no dañar el cálculo.")
+            if fechas_descartadas > 0:
+                st.warning(f"Se descartaron {fechas_descartadas} filas con fechas inválidas.")
 
-            div[data-testid="star2"] button {
-                background-color: #C0C0C0;
-                font-size: 2em;
-                border: none;
-                cursor: pointer;
-                border-radius: 5px;
-                padding: 10px;
-            }
-            div[data-testid="star2"] button:hover {
-                background-color: #A9A9A9;
-            }
+            if not info["tiene_ventas"]:
+                st.error(f"Falta una columna de ventas en {nombre_archivo}.")
+                continue
+            if not info["tiene_fecha"]:
+                st.error(f"Falta una columna de fecha en {nombre_archivo}.")
+                continue
+            if len(df) == 0:
+                st.error("No hay fechas válidas en el archivo.")
+                continue
 
-            div[data-testid="star3"] button {
-                background-color: #C0C0C0;
-                font-size: 2em;
-                border: none;
-                cursor: pointer;
-                border-radius: 5px;
-                padding: 10px;
-            }
-            div[data-testid="star3"] button:hover {
-                background-color: #A9A9A9;
-            }
+            fecha_min = df["Fecha"].min().strftime("%Y-%m-%d")
+            fecha_max_dt = df["Fecha"].max()
+            fecha_max = fecha_max_dt.strftime("%Y-%m-%d")
 
-            div[data-testid="star4"] button {
-                background-color: #C0C0C0;
-                font-size: 2em;
-                border: none;
-                cursor: pointer;
-                border-radius: 5px;
-                padding: 10px;
-            }
-            div[data-testid="star4"] button:hover {
-                background-color: #A9A9A9;
-            }
+            st.subheader("Ajustes")
+            c1, c2, c3, c4 = st.columns(4)
+            modelo_elegido = c1.selectbox("Modelo de IA", MODELOS_IA, index=0, key=f"mod_{nombre_archivo}")
+            dias_futuros = c2.slider("Días a proyectar", 1, 30, 7, key=f"dias_{nombre_archivo}")
+            colchon_pct = c3.slider("Extra por demora (%)", 0, 100, 20, key=f"col_{nombre_archivo}") / 100.0
+            limite_exceso = c4.slider("Exceso (semanas)", 1.0, 5.0, 2.0, 0.5, key=f"exc_{nombre_archivo}")
 
-            div[data-testid="star5"] button {
-                background-color: #C0C0C0;
-                font-size: 2em;
-                border: none;
-                cursor: pointer;
-                border-radius: 5px;
-                padding: 10px;
-            }
-            div[data-testid="star5"] button:hover {
-                background-color: #A9A9A9;
-            }
-        </style>
-    """
-    st.markdown(star_button_css, unsafe_allow_html=True)
-    with col1:
-        if st.button('⭐', key='star1'):
-            st.session_state.rating = 1
-    with col2:
-        if st.button('⭐', key='star2'):
-            st.session_state.rating = 2
-    with col3:
-        if st.button('⭐', key='star3'):
-            st.session_state.rating = 3
-    with col4:
-        if st.button('⭐', key='star4'):
-            st.session_state.rating = 4
-    with col5:
-        if st.button('⭐', key='star5'):
-            st.session_state.rating = 5
+            tabla_dec, df_pron, pron_por_item, avisos = evaluar_dataset_con_ia(
+                df=df,
+                info=info,
+                modelo_elegido=modelo_elegido,
+                dias_futuros=dias_futuros,
+                colchon_pct=colchon_pct,
+                limite_exceso=limite_exceso,
+            )
 
-    if st.session_state.rating > 0:
-        st.write(f"You selected: {'⭐' * st.session_state.rating}")
+            if avisos:
+                st.warning("Avisos: " + " | ".join(avisos))
 
-    st.subheader("Leave Your Comments")
-    feedback = st.text_area("Please provide your feedback regarding the app:")
-    if st.button("Submit Feedback"):
-        if feedback or st.session_state.rating:
-            st.success(f"Thank you for your feedback! You rated the app {st.session_state.rating} stars.😊")
-        else:
-            st.error("Please provide either a rating or some written feedback.")
-    
-    st.write("Your feedback helps us improve the app and deliver a better experience for you in the future!")
+            col_pron_key = f"Vas a vender en {dias_futuros}d"
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric(f"Unidades estimadas ({dias_futuros}d)", int(tabla_dec[col_pron_key].sum()))
+            m2.metric("Total a pedir hoy", int(tabla_dec["Pedir hoy"].sum()))
+            m3.metric("Urgentes", int((tabla_dec["Prioridad"] == "Urgente").sum()))
+            if "Dinero ganado (USD)" in tabla_dec.columns:
+                m4.metric("Dinero ganado estimado", f"${tabla_dec['Dinero ganado (USD)'].sum():,.2f}")
+            else:
+                m4.metric("Modelo", modelo_elegido)
 
-def logout():
-    st.title("Logout")
-    st.write("Thank you for using Demand Forecasting & Inventory Optimization Platform ☺️")
+            filtro_imp = st.multiselect(
+                "Filtrar por prioridad",
+                OPCIONES_PRIORIDAD,
+                default=OPCIONES_PRIORIDAD,
+                key=f"imp_{nombre_archivo}",
+            )
+            tabla_filtrada = tabla_dec[tabla_dec["Prioridad"].isin(filtro_imp)] if filtro_imp else tabla_dec
 
-    if st.button("Confirm Logout", type="primary", use_container_width=True):
-        # Clear ALL session state
-        for key in list(st.session_state.keys()):
-            del st.session_state[key]
-            
-        st.success("You have been logged out successfully!")
-        st.balloons()
-        time.sleep(2)
-        st.rerun()
+            st.subheader("Decisiones")
+            st.dataframe(tabla_filtrada, use_container_width=True, hide_index=True)
+            st.subheader("Pronóstico diario")
+            st.dataframe(df_pron, use_container_width=True, hide_index=True)
 
-    st.markdown("<br><br>", unsafe_allow_html=True)
-        
+            opciones_grafico = list(pron_por_item.keys())
+            item_sel = st.selectbox("Historial y proyección", opciones_grafico, key=f"item_graf_{nombre_archivo}")
 
-    video_file = open("an animation of a business strategy.mp4", "rb")
-    video_bytes = video_file.read()
+            if info["tiene_producto"] and item_sel != "Total":
+                serie_hist = construir_serie_diaria(df[df["Producto"].astype(str) == item_sel])
+            else:
+                serie_hist = construir_serie_diaria(df)
+            serie_fut = pron_por_item[item_sel]
 
-    st.video(
-        video_bytes,
-        format="video/mp4",
-        start_time=0,
-        autoplay=True,     # This works!
-        loop=True,         # Loops forever
-        muted=True         # Required for autoplay
-    )
+            fig = go.Figure()
+            fig.add_trace(
+                go.Scatter(
+                    x=serie_hist.index,
+                    y=serie_hist.values,
+                    mode="lines+markers",
+                    name="Real",
+                )
+            )
+            fig.add_trace(
+                go.Scatter(
+                    x=serie_fut.index,
+                    y=serie_fut.values,
+                    mode="lines+markers",
+                    name=modelo_elegido,
+                )
+            )
+            fig.add_vline(
+                x=fecha_max_dt.timestamp() * 1000,
+                line_dash="dash",
+                line_color="gray",
+                annotation_text="Corte",
+                annotation_position="top left",
+            )
+            fig.update_layout(
+                title=f"{item_sel}: Real ({fecha_min} a {fecha_max}) vs. Futuro ({dias_futuros} días)",
+                xaxis_title="Fecha",
+                yaxis_title="Unidades vendidas",
+            )
+            st.plotly_chart(fig, use_container_width=True)
+
+            nombre_limpio = nombre_archivo.rsplit(".", 1)[0]
+            modelo_slug = modelo_elegido.lower().replace(" ", "_")
+            st.download_button(
+                "Descargar decisiones",
+                data=tabla_filtrada.to_csv(index=False).encode("utf-8"),
+                file_name=f"decisiones_{nombre_limpio}.csv",
+                mime="text/csv",
+                key=f"dl_dec_{nombre_archivo}",
+            )
+            st.download_button(
+                "Descargar pronóstico",
+                data=df_pron.to_csv(index=False).encode("utf-8"),
+                file_name=f"pronostico_{modelo_slug}_{nombre_limpio}.csv",
+                mime="text/csv",
+                key=f"dl_fc_{nombre_archivo}",
+            )
 
 
-# Main routing logic based on session state
 def main():
-    if not st.session_state.logged_in:
-        if st.session_state.current_page == "signup":
-            signup_page()
-        elif st.session_state.current_page == "reset":
-            reset_password_page()  
-        else:
-            login_page()
+    logo_sidebar = ruta_recurso("logo1.png") or ruta_recurso("logo2.png")
+    if logo_sidebar:
+        st.sidebar.image(logo_sidebar, width=70)
+
+    seccion = st.sidebar.selectbox("Navegación", ["Inventario", "Metodología", "Consultas"])
+    if seccion == "Inventario":
+        app_principal()
+    elif seccion == "Metodología":
+        mostrar_acerca_de()
     else:
-        st.sidebar.success(f"Welcome, {st.session_state.username}!")
-        st.sidebar.markdown("---")
-        page = st.sidebar.selectbox("Navigate", ["App", "About", "Ask a Question", "Feedback", "Logout"])
+        mostrar_preguntas()
 
-        if page == "App":
-            app()
-        elif page == "About":
-            show_about()
-        elif page == "Ask a Question":
-            show_ask_question()
-        elif page == "Feedback":
-            show_feedback()
-        elif page == "Logout":
-            logout()
 
-# Call the main function to route the app
 if __name__ == "__main__":
     main()
