@@ -1,0 +1,169 @@
+Fecha,Producto,Ventas,Stock,Demora,Precio
+2026-09-10,Detergente liquido 1L,11,13,7,3.6
+2026-09-10,Cloro 1L,7,159,5,1.15
+2026-09-10,Esponjas pack 3,3,95,6,1.9
+2026-09-10,Papel higienico 4u,16,15,4,2.5
+2026-09-11,Detergente liquido 1L,7,14,7,3.6
+2026-09-11,Cloro 1L,5,158,5,1.15
+2026-09-11,Esponjas pack 3,4,109,6,1.9
+2026-09-11,Papel higienico 4u,16,12,4,2.5
+2026-09-12,Detergente liquido 1L,9,29,7,3.6
+2026-09-12,Cloro 1L,5,175,5,1.15
+2026-09-12,Esponjas pack 3,3,127,6,1.9
+2026-09-12,Papel higienico 4u,19,44,4,2.5
+2026-09-13,Detergente liquido 1L,8,7,7,3.6
+2026-09-13,Cloro 1L,7,150,5,1.15
+2026-09-13,Esponjas pack 3,1,106,6,1.9
+2026-09-13,Papel higienico 4u,18,22,4,2.5
+2026-09-14,Detergente liquido 1L,13,17,7,3.6
+2026-09-14,Cloro 1L,5,149,5,1.15
+2026-09-14,Esponjas pack 3,3,101,6,1.9
+2026-09-14,Papel higienico 4u,15,22,4,2.5
+2026-09-15,Detergente liquido 1L,8,1,7,3.6
+2026-09-15,Cloro 1L,6,145,5,1.15
+2026-09-15,Esponjas pack 3,2,99,6,1.9
+2026-09-15,Papel higienico 4u,13,21,4,2.5
+2026-09-16,Detergente liquido 1L,9,15,7,3.6
+2026-09-16,Cloro 1L,4,144,5,1.15
+2026-09-16,Esponjas pack 3,3,95,6,1.9
+2026-09-16,Papel higienico 4u,14,17,4,2.5
+2026-09-17,Detergente liquido 1L,10,11,7,3.6
+2026-09-17,Cloro 1L,3,160,5,1.15
+2026-09-17,Esponjas pack 3,0,95,6,1.9
+2026-09-17,Papel higienico 4u,14,14,4,2.5
+2026-09-18,Detergente liquido 1L,10,8,7,3.6
+2026-09-18,Cloro 1L,5,155,5,1.15
+2026-09-18,Esponjas pack 3,2,108,6,1.9
+2026-09-18,Papel higienico 4u,18,25,4,2.5
+2026-09-19,Detergente liquido 1L,11,4,7,3.6
+2026-09-19,Cloro 1L,5,152,5,1.15
+2026-09-19,Esponjas pack 3,5,102,6,1.9
+2026-09-19,Papel higienico 4u,16,24,4,2.5
+2026-09-20,Detergente liquido 1L,11,1,7,3.6
+2026-09-20,Cloro 1L,6,148,5,1.15
+2026-09-20,Esponjas pack 3,1,103,6,1.9
+2026-09-20,Papel higienico 4u,17,20,4,2.5
+2026-09-21,Detergente liquido 1L,8,1,7,3.6
+2026-09-21,Cloro 1L,3,148,5,1.15
+2026-09-21,Esponjas pack 3,4,97,6,1.9
+2026-09-21,Papel higienico 4u,13,21,4,2.5
+2026-09-22,Detergente liquido 1L,10,14,7,3.6
+2026-09-22,Cloro 1L,5,143,5,1.15
+2026-09-22,Esponjas pack 3,5,93,6,1.9
+2026-09-22,Papel higienico 4u,19,12,4,2.5
+2026-09-23,Detergente liquido 1L,11,10,7,3.6
+2026-09-23,Cloro 1L,6,157,5,1.15
+2026-09-23,Esponjas pack 3,6,107,6,1.9
+2026-09-23,Papel higienico 4u,16,12,4,2.5
+2026-09-24,Detergente liquido 1L,10,28,7,3.6
+2026-09-24,Cloro 1L,4,176,5,1.15
+2026-09-24,Esponjas pack 3,2,128,6,1.9
+2026-09-24,Papel higienico 4u,16,29,4,2.5
+2026-09-25,Detergente liquido 1L,10,5,7,3.6
+2026-09-25,Cloro 1L,5,152,5,1.15
+2026-09-25,Esponjas pack 3,2,105,6,1.9
+2026-09-25,Papel higienico 4u,19,21,4,2.5
+2026-09-26,Detergente liquido 1L,9,3,7,3.6
+2026-09-26,Cloro 1L,5,149,5,1.15
+2026-09-26,Esponjas pack 3,1,103,6,1.9
+2026-09-26,Papel higienico 4u,18,19,4,2.5
+2026-09-27,Detergente liquido 1L,10,17,7,3.6
+2026-09-27,Cloro 1L,4,147,5,1.15
+2026-09-27,Esponjas pack 3,4,97,6,1.9
+2026-09-27,Papel higienico 4u,21,13,4,2.5
+2026-09-28,Detergente liquido 1L,10,14,7,3.6
+2026-09-28,Cloro 1L,4,144,5,1.15
+2026-09-28,Esponjas pack 3,5,93,6,1.9
+2026-09-28,Papel higienico 4u,15,16,4,2.5
+2026-09-29,Detergente liquido 1L,9,12,7,3.6
+2026-09-29,Cloro 1L,6,157,5,1.15
+2026-09-29,Esponjas pack 3,3,110,6,1.9
+2026-09-29,Papel higienico 4u,18,10,4,2.5
+2026-09-30,Detergente liquido 1L,9,9,7,3.6
+2026-09-30,Cloro 1L,5,155,5,1.15
+2026-09-30,Esponjas pack 3,5,105,6,1.9
+2026-09-30,Papel higienico 4u,17,8,4,2.5
+2026-10-01,Detergente liquido 1L,10,5,7,3.6
+2026-10-01,Cloro 1L,6,151,5,1.15
+2026-10-01,Esponjas pack 3,1,106,6,1.9
+2026-10-01,Papel higienico 4u,15,25,4,2.5
+2026-10-02,Detergente liquido 1L,13,17,7,3.6
+2026-10-02,Cloro 1L,7,147,5,1.15
+2026-10-02,Esponjas pack 3,4,100,6,1.9
+2026-10-02,Papel higienico 4u,16,21,4,2.5
+2026-10-03,Detergente liquido 1L,11,16,7,3.6
+2026-10-03,Cloro 1L,6,145,5,1.15
+2026-10-03,Esponjas pack 3,4,97,6,1.9
+2026-10-03,Papel higienico 4u,19,15,4,2.5
+2026-10-04,Detergente liquido 1L,10,14,7,3.6
+2026-10-04,Cloro 1L,5,143,5,1.15
+2026-10-04,Esponjas pack 3,7,109,6,1.9
+2026-10-04,Papel higienico 4u,16,15,4,2.5
+2026-10-05,Detergente liquido 1L,13,8,7,3.6
+2026-10-05,Cloro 1L,6,157,5,1.15
+2026-10-05,Esponjas pack 3,2,93,6,1.9
+2026-10-05,Papel higienico 4u,14,14,4,2.5
+2026-10-06,Detergente liquido 1L,11,7,7,3.6
+2026-10-06,Cloro 1L,2,158,5,1.15
+2026-10-06,Esponjas pack 3,4,106,6,1.9
+2026-10-06,Papel higienico 4u,16,9,4,2.5
+2026-10-07,Detergente liquido 1L,12,3,7,3.6
+2026-10-07,Cloro 1L,3,154,5,1.15
+2026-10-07,Esponjas pack 3,2,105,6,1.9
+2026-10-07,Papel higienico 4u,16,24,4,2.5
+2026-10-08,Detergente liquido 1L,10,2,7,3.6
+2026-10-08,Cloro 1L,8,146,5,1.15
+2026-10-08,Esponjas pack 3,3,101,6,1.9
+2026-10-08,Papel higienico 4u,15,22,4,2.5
+2026-10-09,Detergente liquido 1L,11,16,7,3.6
+2026-10-09,Cloro 1L,4,147,5,1.15
+2026-10-09,Esponjas pack 3,3,98,6,1.9
+2026-10-09,Papel higienico 4u,20,14,4,2.5
+2026-10-10,Detergente liquido 1L,10,14,7,3.6
+2026-10-10,Cloro 1L,5,143,5,1.15
+2026-10-10,Esponjas pack 3,5,93,6,1.9
+2026-10-10,Papel higienico 4u,18,13,4,2.5
+2026-10-11,Detergente liquido 1L,7,14,7,3.6
+2026-10-11,Cloro 1L,3,160,5,1.15
+2026-10-11,Esponjas pack 3,2,93,6,1.9
+2026-10-11,Papel higienico 4u,15,13,4,2.5
+2026-10-12,Detergente liquido 1L,9,29,7,3.6
+2026-10-12,Cloro 1L,4,176,5,1.15
+2026-10-12,Esponjas pack 3,1,129,6,1.9
+2026-10-12,Papel higienico 4u,17,28,4,2.5
+2026-10-13,Detergente liquido 1L,12,3,7,3.6
+2026-10-13,Cloro 1L,5,152,5,1.15
+2026-10-13,Esponjas pack 3,3,104,6,1.9
+2026-10-13,Papel higienico 4u,13,9,4,2.5
+2026-10-14,Detergente liquido 1L,10,2,7,3.6
+2026-10-14,Cloro 1L,5,149,5,1.15
+2026-10-14,Esponjas pack 3,6,98,6,1.9
+2026-10-14,Papel higienico 4u,13,24,4,2.5
+2026-10-15,Detergente liquido 1L,9,18,7,3.6
+2026-10-15,Cloro 1L,4,147,5,1.15
+2026-10-15,Esponjas pack 3,1,100,6,1.9
+2026-10-15,Papel higienico 4u,11,23,4,2.5
+2026-10-16,Detergente liquido 1L,13,11,7,3.6
+2026-10-16,Cloro 1L,4,144,5,1.15
+2026-10-16,Esponjas pack 3,2,96,6,1.9
+2026-10-16,Papel higienico 4u,18,13,4,2.5
+2026-10-17,Detergente liquido 1L,9,12,7,3.6
+2026-10-17,Cloro 1L,4,159,5,1.15
+2026-10-17,Esponjas pack 3,5,108,6,1.9
+2026-10-17,Papel higienico 4u,18,10,4,2.5
+2026-10-18,Detergente liquido 1L,11,7,7,3.6
+2026-10-18,Cloro 1L,7,153,5,1.15
+2026-10-18,Esponjas pack 3,3,107,6,1.9
+2026-10-18,Papel higienico 4u,16,9,4,2.5
+2026-10-19,Detergente liquido 1L,11,4,7,3.6
+2026-10-19,Cloro 1L,3,154,5,1.15
+2026-10-19,Esponjas pack 3,3,104,6,1.9
+2026-10-19,Papel higienico 4u,13,9,4,2.5
+2026-10-20,Detergente liquido 1L,10,2,7,3.6
+2026-10-20,Cloro 1L,6,148,5,1.15
+2026-10-20,Esponjas pack 3,1,103,6,1.9
+2026-10-20,Papel higienico 4u,13,24,4,2.5
+2026-10-21,Detergente liquido 1L,10,17,7,3.6
+2026-10-21,Cloro 1L,8,143,5,1.15
+2026-10-21,Esponjas pack 3,3,98,6,1.9
+2026-10-21,Papel higienico 4u,12,22,4,2.5

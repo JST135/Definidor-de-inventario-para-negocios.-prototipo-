@@ -1,0 +1,181 @@
+Fecha,Producto,Ventas,Stock,Demora,Precio
+2026-09-20,Agua sin gas 600ml,50,20,2,0.6
+2026-09-20,Cola 1.35L,44,5,3,1.35
+2026-09-20,Jugo durazno 1L,11,103,3,1.6
+2026-09-20,Cafe instantaneo 50g,9,40,6,2.4
+2026-09-21,Agua sin gas 600ml,42,7,2,0.6
+2026-09-21,Cola 1.35L,27,19,3,1.35
+2026-09-21,Jugo durazno 1L,8,103,3,1.6
+2026-09-21,Cafe instantaneo 50g,10,54,6,2.4
+2026-09-22,Agua sin gas 600ml,41,5,2,0.6
+2026-09-22,Cola 1.35L,22,3,3,1.35
+2026-09-22,Jugo durazno 1L,9,117,3,1.6
+2026-09-22,Cafe instantaneo 50g,9,52,6,2.4
+2026-09-23,Agua sin gas 600ml,35,8,2,0.6
+2026-09-23,Cola 1.35L,26,14,3,1.35
+2026-09-23,Jugo durazno 1L,8,115,3,1.6
+2026-09-23,Cafe instantaneo 50g,8,50,6,2.4
+2026-09-24,Agua sin gas 600ml,31,29,2,0.6
+2026-09-24,Cola 1.35L,21,36,3,1.35
+2026-09-24,Jugo durazno 1L,6,134,3,1.6
+2026-09-24,Cafe instantaneo 50g,5,70,6,2.4
+2026-09-25,Agua sin gas 600ml,53,20,2,0.6
+2026-09-25,Cola 1.35L,36,16,3,1.35
+2026-09-25,Jugo durazno 1L,9,108,3,1.6
+2026-09-25,Cafe instantaneo 50g,8,44,6,2.4
+2026-09-26,Agua sin gas 600ml,56,14,2,0.6
+2026-09-26,Cola 1.35L,43,6,3,1.35
+2026-09-26,Jugo durazno 1L,9,105,3,1.6
+2026-09-26,Cafe instantaneo 50g,9,40,6,2.4
+2026-09-27,Agua sin gas 600ml,41,8,2,0.6
+2026-09-27,Cola 1.35L,38,8,3,1.35
+2026-09-27,Jugo durazno 1L,12,117,3,1.6
+2026-09-27,Cafe instantaneo 50g,8,38,6,2.4
+2026-09-28,Agua sin gas 600ml,42,22,2,0.6
+2026-09-28,Cola 1.35L,33,10,3,1.35
+2026-09-28,Jugo durazno 1L,10,116,3,1.6
+2026-09-28,Cafe instantaneo 50g,6,55,6,2.4
+2026-09-29,Agua sin gas 600ml,35,8,2,0.6
+2026-09-29,Cola 1.35L,30,10,3,1.35
+2026-09-29,Jugo durazno 1L,8,115,3,1.6
+2026-09-29,Cafe instantaneo 50g,7,51,6,2.4
+2026-09-30,Agua sin gas 600ml,42,16,2,0.6
+2026-09-30,Cola 1.35L,26,11,3,1.35
+2026-09-30,Jugo durazno 1L,9,111,3,1.6
+2026-09-30,Cafe instantaneo 50g,9,46,6,2.4
+2026-10-01,Agua sin gas 600ml,38,17,2,0.6
+2026-10-01,Cola 1.35L,24,10,3,1.35
+2026-10-01,Jugo durazno 1L,7,110,3,1.6
+2026-10-01,Cafe instantaneo 50g,10,42,6,2.4
+2026-10-02,Agua sin gas 600ml,53,17,2,0.6
+2026-10-02,Cola 1.35L,37,12,3,1.35
+2026-10-02,Jugo durazno 1L,10,104,3,1.6
+2026-10-02,Cafe instantaneo 50g,8,41,6,2.4
+2026-10-03,Agua sin gas 600ml,48,19,2,0.6
+2026-10-03,Cola 1.35L,37,9,3,1.35
+2026-10-03,Jugo durazno 1L,12,117,3,1.6
+2026-10-03,Cafe instantaneo 50g,6,40,6,2.4
+2026-10-04,Agua sin gas 600ml,48,16,2,0.6
+2026-10-04,Cola 1.35L,39,4,3,1.35
+2026-10-04,Jugo durazno 1L,11,115,3,1.6
+2026-10-04,Cafe instantaneo 50g,7,54,6,2.4
+2026-10-05,Agua sin gas 600ml,42,19,2,0.6
+2026-10-05,Cola 1.35L,27,13,3,1.35
+2026-10-05,Jugo durazno 1L,7,116,3,1.6
+2026-10-05,Cafe instantaneo 50g,7,51,6,2.4
+2026-10-06,Agua sin gas 600ml,40,18,2,0.6
+2026-10-06,Cola 1.35L,21,16,3,1.35
+2026-10-06,Jugo durazno 1L,10,110,3,1.6
+2026-10-06,Cafe instantaneo 50g,8,47,6,2.4
+2026-10-07,Agua sin gas 600ml,35,20,2,0.6
+2026-10-07,Cola 1.35L,25,9,3,1.35
+2026-10-07,Jugo durazno 1L,9,108,3,1.6
+2026-10-07,Cafe instantaneo 50g,7,45,6,2.4
+2026-10-08,Agua sin gas 600ml,31,21,2,0.6
+2026-10-08,Cola 1.35L,25,6,3,1.35
+2026-10-08,Jugo durazno 1L,9,105,3,1.6
+2026-10-08,Cafe instantaneo 50g,8,41,6,2.4
+2026-10-09,Agua sin gas 600ml,48,19,2,0.6
+2026-10-09,Cola 1.35L,45,19,3,1.35
+2026-10-09,Jugo durazno 1L,10,119,3,1.6
+2026-10-09,Cafe instantaneo 50g,7,39,6,2.4
+2026-10-10,Agua sin gas 600ml,45,19,2,0.6
+2026-10-10,Cola 1.35L,37,6,3,1.35
+2026-10-10,Jugo durazno 1L,10,116,3,1.6
+2026-10-10,Cafe instantaneo 50g,7,54,6,2.4
+2026-10-11,Agua sin gas 600ml,55,6,2,0.6
+2026-10-11,Cola 1.35L,38,2,3,1.35
+2026-10-11,Jugo durazno 1L,11,112,3,1.6
+2026-10-11,Cafe instantaneo 50g,7,51,6,2.4
+2026-10-12,Agua sin gas 600ml,35,25,2,0.6
+2026-10-12,Cola 1.35L,28,29,3,1.35
+2026-10-12,Jugo durazno 1L,5,135,3,1.6
+2026-10-12,Cafe instantaneo 50g,6,69,6,2.4
+2026-10-13,Agua sin gas 600ml,37,18,2,0.6
+2026-10-13,Cola 1.35L,27,7,3,1.35
+2026-10-13,Jugo durazno 1L,8,109,3,1.6
+2026-10-13,Cafe instantaneo 50g,9,43,6,2.4
+2026-10-14,Agua sin gas 600ml,34,18,2,0.6
+2026-10-14,Cola 1.35L,24,7,3,1.35
+2026-10-14,Jugo durazno 1L,7,107,3,1.6
+2026-10-14,Cafe instantaneo 50g,10,39,6,2.4
+2026-10-15,Agua sin gas 600ml,40,9,2,0.6
+2026-10-15,Cola 1.35L,29,17,3,1.35
+2026-10-15,Jugo durazno 1L,8,103,3,1.6
+2026-10-15,Cafe instantaneo 50g,7,39,6,2.4
+2026-10-16,Agua sin gas 600ml,62,20,2,0.6
+2026-10-16,Cola 1.35L,45,16,3,1.35
+2026-10-16,Jugo durazno 1L,10,116,3,1.6
+2026-10-16,Cafe instantaneo 50g,8,53,6,2.4
+2026-10-17,Agua sin gas 600ml,52,9,2,0.6
+2026-10-17,Cola 1.35L,38,2,3,1.35
+2026-10-17,Jugo durazno 1L,8,115,3,1.6
+2026-10-17,Cafe instantaneo 50g,7,51,6,2.4
+2026-10-18,Agua sin gas 600ml,53,5,2,0.6
+2026-10-18,Cola 1.35L,34,3,3,1.35
+2026-10-18,Jugo durazno 1L,10,110,3,1.6
+2026-10-18,Cafe instantaneo 50g,7,48,6,2.4
+2026-10-19,Agua sin gas 600ml,40,15,2,0.6
+2026-10-19,Cola 1.35L,28,6,3,1.35
+2026-10-19,Jugo durazno 1L,7,110,3,1.6
+2026-10-19,Cafe instantaneo 50g,5,47,6,2.4
+2026-10-20,Agua sin gas 600ml,37,15,2,0.6
+2026-10-20,Cola 1.35L,27,4,3,1.35
+2026-10-20,Jugo durazno 1L,7,107,3,1.6
+2026-10-20,Cafe instantaneo 50g,7,42,6,2.4
+2026-10-21,Agua sin gas 600ml,38,11,2,0.6
+2026-10-21,Cola 1.35L,24,4,3,1.35
+2026-10-21,Jugo durazno 1L,8,103,3,1.6
+2026-10-21,Cafe instantaneo 50g,7,39,6,2.4
+2026-10-22,Agua sin gas 600ml,44,20,2,0.6
+2026-10-22,Cola 1.35L,32,11,3,1.35
+2026-10-22,Jugo durazno 1L,6,120,3,1.6
+2026-10-22,Cafe instantaneo 50g,6,55,6,2.4
+2026-10-23,Agua sin gas 600ml,44,17,2,0.6
+2026-10-23,Cola 1.35L,42,16,3,1.35
+2026-10-23,Jugo durazno 1L,12,111,3,1.6
+2026-10-23,Cafe instantaneo 50g,9,49,6,2.4
+2026-10-24,Agua sin gas 600ml,50,28,2,0.6
+2026-10-24,Cola 1.35L,36,39,3,1.35
+2026-10-24,Jugo durazno 1L,10,130,3,1.6
+2026-10-24,Cafe instantaneo 50g,9,66,6,2.4
+2026-10-25,Agua sin gas 600ml,58,15,2,0.6
+2026-10-25,Cola 1.35L,36,16,3,1.35
+2026-10-25,Jugo durazno 1L,10,107,3,1.6
+2026-10-25,Cafe instantaneo 50g,8,44,6,2.4
+2026-10-26,Agua sin gas 600ml,39,13,2,0.6
+2026-10-26,Cola 1.35L,21,10,3,1.35
+2026-10-26,Jugo durazno 1L,8,106,3,1.6
+2026-10-26,Cafe instantaneo 50g,8,41,6,2.4
+2026-10-27,Agua sin gas 600ml,37,12,2,0.6
+2026-10-27,Cola 1.35L,27,19,3,1.35
+2026-10-27,Jugo durazno 1L,6,105,3,1.6
+2026-10-27,Cafe instantaneo 50g,8,38,6,2.4
+2026-10-28,Agua sin gas 600ml,39,7,2,0.6
+2026-10-28,Cola 1.35L,23,2,3,1.35
+2026-10-28,Jugo durazno 1L,9,117,3,1.6
+2026-10-28,Cafe instantaneo 50g,6,55,6,2.4
+2026-10-29,Agua sin gas 600ml,40,21,2,0.6
+2026-10-29,Cola 1.35L,31,9,3,1.35
+2026-10-29,Jugo durazno 1L,8,115,3,1.6
+2026-10-29,Cafe instantaneo 50g,7,51,6,2.4
+2026-10-30,Agua sin gas 600ml,55,21,2,0.6
+2026-10-30,Cola 1.35L,35,2,3,1.35
+2026-10-30,Jugo durazno 1L,10,110,3,1.6
+2026-10-30,Cafe instantaneo 50g,8,47,6,2.4
+2026-10-31,Agua sin gas 600ml,50,5,2,0.6
+2026-10-31,Cola 1.35L,38,14,3,1.35
+2026-10-31,Jugo durazno 1L,9,108,3,1.6
+2026-10-31,Cafe instantaneo 50g,7,45,6,2.4
+2026-11-01,Agua sin gas 600ml,54,19,2,0.6
+2026-11-01,Cola 1.35L,38,14,3,1.35
+2026-11-01,Jugo durazno 1L,8,109,3,1.6
+2026-11-01,Cafe instantaneo 50g,7,45,6,2.4
+2026-11-02,Agua sin gas 600ml,44,8,2,0.6
+2026-11-02,Cola 1.35L,23,8,3,1.35
+2026-11-02,Jugo durazno 1L,11,103,3,1.6
+2026-11-02,Cafe instantaneo 50g,8,41,6,2.4
+2026-11-03,Agua sin gas 600ml,39,10,2,0.6
+2026-11-03,Cola 1.35L,23,5,3,1.35
+2026-11-03,Jugo durazno 1L,7,104,3,1.6
+2026-11-03,Cafe instantaneo 50g,10,54,6,2.4

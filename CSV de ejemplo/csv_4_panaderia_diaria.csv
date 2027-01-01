@@ -1,0 +1,141 @@
+Fecha,Producto,Ventas,Stock,Demora,Precio
+2026-10-10,Pan enrollado,101,25,1,0.18
+2026-10-10,Croissant,26,12,2,1.25
+2026-10-10,Cafe americano,39,95,2,1.8
+2026-10-10,Torta porcion,4,32,3,2.75
+2026-10-11,Pan enrollado,101,22,1,0.18
+2026-10-11,Croissant,30,5,2,1.25
+2026-10-11,Cafe americano,36,95,2,1.8
+2026-10-11,Torta porcion,3,48,3,2.75
+2026-10-12,Pan enrollado,80,42,1,0.18
+2026-10-12,Croissant,22,30,2,1.25
+2026-10-12,Cafe americano,35,113,2,1.8
+2026-10-12,Torta porcion,5,63,3,2.75
+2026-10-13,Pan enrollado,90,27,1,0.18
+2026-10-13,Croissant,21,8,2,1.25
+2026-10-13,Cafe americano,30,95,2,1.8
+2026-10-13,Torta porcion,7,38,3,2.75
+2026-10-14,Pan enrollado,75,21,1,0.18
+2026-10-14,Croissant,23,3,2,1.25
+2026-10-14,Cafe americano,37,103,2,1.8
+2026-10-14,Torta porcion,4,38,3,2.75
+2026-10-15,Pan enrollado,72,21,1,0.18
+2026-10-15,Croissant,22,1,2,1.25
+2026-10-15,Cafe americano,49,106,2,1.8
+2026-10-15,Torta porcion,5,34,3,2.75
+2026-10-16,Pan enrollado,98,28,1,0.18
+2026-10-16,Croissant,32,6,2,1.25
+2026-10-16,Cafe americano,37,97,2,1.8
+2026-10-16,Torta porcion,6,48,3,2.75
+2026-10-17,Pan enrollado,98,25,1,0.18
+2026-10-17,Croissant,26,9,2,1.25
+2026-10-17,Cafe americano,39,110,2,1.8
+2026-10-17,Torta porcion,5,46,3,2.75
+2026-10-18,Pan enrollado,92,28,1,0.18
+2026-10-18,Croissant,28,4,2,1.25
+2026-10-18,Cafe americano,34,94,2,1.8
+2026-10-18,Torta porcion,4,44,3,2.75
+2026-10-19,Pan enrollado,86,13,1,0.18
+2026-10-19,Croissant,24,5,2,1.25
+2026-10-19,Cafe americano,29,96,2,1.8
+2026-10-19,Torta porcion,2,43,3,2.75
+2026-10-20,Pan enrollado,81,15,1,0.18
+2026-10-20,Croissant,19,7,2,1.25
+2026-10-20,Cafe americano,42,98,2,1.8
+2026-10-20,Torta porcion,3,39,3,2.75
+2026-10-21,Pan enrollado,84,27,1,0.18
+2026-10-21,Croissant,18,5,2,1.25
+2026-10-21,Cafe americano,35,102,2,1.8
+2026-10-21,Torta porcion,2,37,3,2.75
+2026-10-22,Pan enrollado,78,30,1,0.18
+2026-10-22,Croissant,22,0,2,1.25
+2026-10-22,Cafe americano,31,103,2,1.8
+2026-10-22,Torta porcion,2,34,3,2.75
+2026-10-23,Pan enrollado,102,21,1,0.18
+2026-10-23,Croissant,29,6,2,1.25
+2026-10-23,Cafe americano,34,97,2,1.8
+2026-10-23,Torta porcion,6,45,3,2.75
+2026-10-24,Pan enrollado,140,36,1,0.18
+2026-10-24,Croissant,25,27,2,1.25
+2026-10-24,Cafe americano,44,122,2,1.8
+2026-10-24,Torta porcion,7,61,3,2.75
+2026-10-25,Pan enrollado,116,19,1,0.18
+2026-10-25,Croissant,28,1,2,1.25
+2026-10-25,Cafe americano,37,106,2,1.8
+2026-10-25,Torta porcion,4,41,3,2.75
+2026-10-26,Pan enrollado,91,23,1,0.18
+2026-10-26,Croissant,21,5,2,1.25
+2026-10-26,Cafe americano,35,105,2,1.8
+2026-10-26,Torta porcion,2,40,3,2.75
+2026-10-27,Pan enrollado,65,28,1,0.18
+2026-10-27,Croissant,22,1,2,1.25
+2026-10-27,Cafe americano,31,106,2,1.8
+2026-10-27,Torta porcion,6,33,3,2.75
+2026-10-28,Pan enrollado,80,28,1,0.18
+2026-10-28,Croissant,22,0,2,1.25
+2026-10-28,Cafe americano,36,98,2,1.8
+2026-10-28,Torta porcion,6,48,3,2.75
+2026-10-29,Pan enrollado,91,14,1,0.18
+2026-10-29,Croissant,19,0,2,1.25
+2026-10-29,Cafe americano,28,103,2,1.8
+2026-10-29,Torta porcion,4,47,3,2.75
+2026-10-30,Pan enrollado,98,22,1,0.18
+2026-10-30,Croissant,25,7,2,1.25
+2026-10-30,Cafe americano,43,103,2,1.8
+2026-10-30,Torta porcion,7,41,3,2.75
+2026-10-31,Pan enrollado,113,22,1,0.18
+2026-10-31,Croissant,29,0,2,1.25
+2026-10-31,Cafe americano,41,102,2,1.8
+2026-10-31,Torta porcion,7,38,3,2.75
+2026-11-01,Pan enrollado,112,23,1,0.18
+2026-11-01,Croissant,26,3,2,1.25
+2026-11-01,Cafe americano,39,104,2,1.8
+2026-11-01,Torta porcion,5,40,3,2.75
+2026-11-02,Pan enrollado,61,17,1,0.18
+2026-11-02,Croissant,19,7,2,1.25
+2026-11-02,Cafe americano,34,106,2,1.8
+2026-11-02,Torta porcion,4,38,3,2.75
+2026-11-03,Pan enrollado,89,22,1,0.18
+2026-11-03,Croissant,23,0,2,1.25
+2026-11-03,Cafe americano,35,102,2,1.8
+2026-11-03,Torta porcion,2,37,3,2.75
+2026-11-04,Pan enrollado,91,17,1,0.18
+2026-11-04,Croissant,23,0,2,1.25
+2026-11-04,Cafe americano,26,108,2,1.8
+2026-11-04,Torta porcion,4,32,3,2.75
+2026-11-05,Pan enrollado,80,25,1,0.18
+2026-11-05,Croissant,24,11,2,1.25
+2026-11-05,Cafe americano,26,105,2,1.8
+2026-11-05,Torta porcion,2,31,3,2.75
+2026-11-06,Pan enrollado,105,15,1,0.18
+2026-11-06,Croissant,28,4,2,1.25
+2026-11-06,Cafe americano,35,93,2,1.8
+2026-11-06,Torta porcion,8,40,3,2.75
+2026-11-07,Pan enrollado,115,20,1,0.18
+2026-11-07,Croissant,30,0,2,1.25
+2026-11-07,Cafe americano,40,103,2,1.8
+2026-11-07,Torta porcion,6,39,3,2.75
+2026-11-08,Pan enrollado,115,17,1,0.18
+2026-11-08,Croissant,25,1,2,1.25
+2026-11-08,Cafe americano,33,107,2,1.8
+2026-11-08,Torta porcion,7,35,3,2.75
+2026-11-09,Pan enrollado,95,16,1,0.18
+2026-11-09,Croissant,23,0,2,1.25
+2026-11-09,Cafe americano,33,104,2,1.8
+2026-11-09,Torta porcion,5,34,3,2.75
+2026-11-10,Pan enrollado,93,15,1,0.18
+2026-11-10,Croissant,23,0,2,1.25
+2026-11-10,Cafe americano,30,104,2,1.8
+2026-11-10,Torta porcion,8,46,3,2.75
+2026-11-11,Pan enrollado,89,16,1,0.18
+2026-11-11,Croissant,26,9,2,1.25
+2026-11-11,Cafe americano,33,98,2,1.8
+2026-11-11,Torta porcion,3,48,3,2.75
+2026-11-12,Pan enrollado,84,38,1,0.18
+2026-11-12,Croissant,22,30,2,1.25
+2026-11-12,Cafe americano,41,125,2,1.8
+2026-11-12,Torta porcion,3,65,3,2.75
+2026-11-13,Pan enrollado,111,24,1,0.18
+2026-11-13,Croissant,28,1,2,1.25
+2026-11-13,Cafe americano,31,94,2,1.8
+2026-11-13,Torta porcion,4,41,3,2.75

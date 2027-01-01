@@ -1,0 +1,161 @@
+Fecha,Producto,Ventas,Stock,Demora,Precio
+2026-10-05,Paracetamol 500mg,43,56,2,0.35
+2026-10-05,Alcohol antiseptico 500ml,12,9,4,3.1
+2026-10-05,Curitas caja,11,77,3,2.2
+2026-10-05,Vitamina C sobres,18,0,5,1.5
+2026-10-06,Paracetamol 500mg,46,50,2,0.35
+2026-10-06,Alcohol antiseptico 500ml,14,4,4,3.1
+2026-10-06,Curitas caja,6,79,3,2.2
+2026-10-06,Vitamina C sobres,21,9,5,1.5
+2026-10-07,Paracetamol 500mg,44,49,2,0.35
+2026-10-07,Alcohol antiseptico 500ml,13,2,4,3.1
+2026-10-07,Curitas caja,6,76,3,2.2
+2026-10-07,Vitamina C sobres,22,5,5,1.5
+2026-10-08,Paracetamol 500mg,43,47,2,0.35
+2026-10-08,Alcohol antiseptico 500ml,15,15,4,3.1
+2026-10-08,Curitas caja,5,74,3,2.2
+2026-10-08,Vitamina C sobres,19,5,5,1.5
+2026-10-09,Paracetamol 500mg,48,57,2,0.35
+2026-10-09,Alcohol antiseptico 500ml,10,17,4,3.1
+2026-10-09,Curitas caja,8,68,3,2.2
+2026-10-09,Vitamina C sobres,23,0,5,1.5
+2026-10-10,Paracetamol 500mg,46,56,2,0.35
+2026-10-10,Alcohol antiseptico 500ml,12,12,4,3.1
+2026-10-10,Curitas caja,6,85,3,2.2
+2026-10-10,Vitamina C sobres,19,0,5,1.5
+2026-10-11,Paracetamol 500mg,42,57,2,0.35
+2026-10-11,Alcohol antiseptico 500ml,12,9,4,3.1
+2026-10-11,Curitas caja,6,82,3,2.2
+2026-10-11,Vitamina C sobres,23,10,5,1.5
+2026-10-12,Paracetamol 500mg,44,72,2,0.35
+2026-10-12,Alcohol antiseptico 500ml,12,26,4,3.1
+2026-10-12,Curitas caja,4,101,3,2.2
+2026-10-12,Vitamina C sobres,18,32,5,1.5
+2026-10-13,Paracetamol 500mg,46,47,2,0.35
+2026-10-13,Alcohol antiseptico 500ml,12,3,4,3.1
+2026-10-13,Curitas caja,6,76,3,2.2
+2026-10-13,Vitamina C sobres,22,5,5,1.5
+2026-10-14,Paracetamol 500mg,44,46,2,0.35
+2026-10-14,Alcohol antiseptico 500ml,12,18,4,3.1
+2026-10-14,Curitas caja,7,72,3,2.2
+2026-10-14,Vitamina C sobres,14,10,5,1.5
+2026-10-15,Paracetamol 500mg,44,43,2,0.35
+2026-10-15,Alcohol antiseptico 500ml,12,15,4,3.1
+2026-10-15,Curitas caja,4,72,3,2.2
+2026-10-15,Vitamina C sobres,20,1,5,1.5
+2026-10-16,Paracetamol 500mg,38,46,2,0.35
+2026-10-16,Alcohol antiseptico 500ml,11,13,4,3.1
+2026-10-16,Curitas caja,5,68,3,2.2
+2026-10-16,Vitamina C sobres,20,0,5,1.5
+2026-10-17,Paracetamol 500mg,55,44,2,0.35
+2026-10-17,Alcohol antiseptico 500ml,10,11,4,3.1
+2026-10-17,Curitas caja,8,80,3,2.2
+2026-10-17,Vitamina C sobres,20,0,5,1.5
+2026-10-18,Paracetamol 500mg,51,45,2,0.35
+2026-10-18,Alcohol antiseptico 500ml,12,6,4,3.1
+2026-10-18,Curitas caja,8,77,3,2.2
+2026-10-18,Vitamina C sobres,20,10,5,1.5
+2026-10-19,Paracetamol 500mg,43,50,2,0.35
+2026-10-19,Alcohol antiseptico 500ml,13,2,4,3.1
+2026-10-19,Curitas caja,6,76,3,2.2
+2026-10-19,Vitamina C sobres,21,6,5,1.5
+2026-10-20,Paracetamol 500mg,44,46,2,0.35
+2026-10-20,Alcohol antiseptico 500ml,14,16,4,3.1
+2026-10-20,Curitas caja,5,74,3,2.2
+2026-10-20,Vitamina C sobres,18,6,5,1.5
+2026-10-21,Paracetamol 500mg,40,47,2,0.35
+2026-10-21,Alcohol antiseptico 500ml,9,18,4,3.1
+2026-10-21,Curitas caja,5,71,3,2.2
+2026-10-21,Vitamina C sobres,21,0,5,1.5
+2026-10-22,Paracetamol 500mg,42,60,2,0.35
+2026-10-22,Alcohol antiseptico 500ml,14,10,4,3.1
+2026-10-22,Curitas caja,7,84,3,2.2
+2026-10-22,Vitamina C sobres,18,0,5,1.5
+2026-10-23,Paracetamol 500mg,41,58,2,0.35
+2026-10-23,Alcohol antiseptico 500ml,12,9,4,3.1
+2026-10-23,Curitas caja,4,84,3,2.2
+2026-10-23,Vitamina C sobres,18,0,5,1.5
+2026-10-24,Paracetamol 500mg,51,65,2,0.35
+2026-10-24,Alcohol antiseptico 500ml,12,26,4,3.1
+2026-10-24,Curitas caja,8,97,3,2.2
+2026-10-24,Vitamina C sobres,19,31,5,1.5
+2026-10-25,Paracetamol 500mg,44,49,2,0.35
+2026-10-25,Alcohol antiseptico 500ml,11,4,4,3.1
+2026-10-25,Curitas caja,5,77,3,2.2
+2026-10-25,Vitamina C sobres,21,6,5,1.5
+2026-10-26,Paracetamol 500mg,41,49,2,0.35
+2026-10-26,Alcohol antiseptico 500ml,12,18,4,3.1
+2026-10-26,Curitas caja,5,74,3,2.2
+2026-10-26,Vitamina C sobres,20,4,5,1.5
+2026-10-27,Paracetamol 500mg,55,50,2,0.35
+2026-10-27,Alcohol antiseptico 500ml,14,13,4,3.1
+2026-10-27,Curitas caja,7,69,3,2.2
+2026-10-27,Vitamina C sobres,18,3,5,1.5
+2026-10-28,Paracetamol 500mg,45,57,2,0.35
+2026-10-28,Alcohol antiseptico 500ml,11,13,4,3.1
+2026-10-28,Curitas caja,6,85,3,2.2
+2026-10-28,Vitamina C sobres,22,0,5,1.5
+2026-10-29,Paracetamol 500mg,41,58,2,0.35
+2026-10-29,Alcohol antiseptico 500ml,13,8,4,3.1
+2026-10-29,Curitas caja,7,81,3,2.2
+2026-10-29,Vitamina C sobres,14,1,5,1.5
+2026-10-30,Paracetamol 500mg,46,50,2,0.35
+2026-10-30,Alcohol antiseptico 500ml,12,6,4,3.1
+2026-10-30,Curitas caja,6,79,3,2.2
+2026-10-30,Vitamina C sobres,24,6,5,1.5
+2026-10-31,Paracetamol 500mg,43,50,2,0.35
+2026-10-31,Alcohol antiseptico 500ml,12,3,4,3.1
+2026-10-31,Curitas caja,5,77,3,2.2
+2026-10-31,Vitamina C sobres,19,8,5,1.5
+2026-11-01,Paracetamol 500mg,42,51,2,0.35
+2026-11-01,Alcohol antiseptico 500ml,14,1,4,3.1
+2026-11-01,Curitas caja,5,77,3,2.2
+2026-11-01,Vitamina C sobres,23,4,5,1.5
+2026-11-02,Paracetamol 500mg,57,51,2,0.35
+2026-11-02,Alcohol antiseptico 500ml,11,1,4,3.1
+2026-11-02,Curitas caja,6,73,3,2.2
+2026-11-02,Vitamina C sobres,17,7,5,1.5
+2026-11-03,Paracetamol 500mg,41,46,2,0.35
+2026-11-03,Alcohol antiseptico 500ml,10,17,4,3.1
+2026-11-03,Curitas caja,7,69,3,2.2
+2026-11-03,Vitamina C sobres,17,4,5,1.5
+2026-11-04,Paracetamol 500mg,33,51,2,0.35
+2026-11-04,Alcohol antiseptico 500ml,12,12,4,3.1
+2026-11-04,Curitas caja,9,82,3,2.2
+2026-11-04,Vitamina C sobres,17,1,5,1.5
+2026-11-05,Paracetamol 500mg,43,56,2,0.35
+2026-11-05,Alcohol antiseptico 500ml,14,7,4,3.1
+2026-11-05,Curitas caja,7,81,3,2.2
+2026-11-05,Vitamina C sobres,22,11,5,1.5
+2026-11-06,Paracetamol 500mg,50,46,2,0.35
+2026-11-06,Alcohol antiseptico 500ml,13,5,4,3.1
+2026-11-06,Curitas caja,4,81,3,2.2
+2026-11-06,Vitamina C sobres,21,9,5,1.5
+2026-11-07,Paracetamol 500mg,59,52,2,0.35
+2026-11-07,Alcohol antiseptico 500ml,12,3,4,3.1
+2026-11-07,Curitas caja,5,77,3,2.2
+2026-11-07,Vitamina C sobres,23,4,5,1.5
+2026-11-08,Paracetamol 500mg,51,57,2,0.35
+2026-11-08,Alcohol antiseptico 500ml,8,4,4,3.1
+2026-11-08,Curitas caja,7,72,3,2.2
+2026-11-08,Vitamina C sobres,20,4,5,1.5
+2026-11-09,Paracetamol 500mg,48,57,2,0.35
+2026-11-09,Alcohol antiseptico 500ml,9,18,4,3.1
+2026-11-09,Curitas caja,7,69,3,2.2
+2026-11-09,Vitamina C sobres,16,5,5,1.5
+2026-11-10,Paracetamol 500mg,45,57,2,0.35
+2026-11-10,Alcohol antiseptico 500ml,10,14,4,3.1
+2026-11-10,Curitas caja,8,83,3,2.2
+2026-11-10,Vitamina C sobres,17,1,5,1.5
+2026-11-11,Paracetamol 500mg,50,49,2,0.35
+2026-11-11,Alcohol antiseptico 500ml,12,9,4,3.1
+2026-11-11,Curitas caja,5,83,3,2.2
+2026-11-11,Vitamina C sobres,21,12,5,1.5
+2026-11-12,Paracetamol 500mg,52,64,2,0.35
+2026-11-12,Alcohol antiseptico 500ml,15,23,4,3.1
+2026-11-12,Curitas caja,5,100,3,2.2
+2026-11-12,Vitamina C sobres,20,30,5,1.5
+2026-11-13,Paracetamol 500mg,42,51,2,0.35
+2026-11-13,Alcohol antiseptico 500ml,12,3,4,3.1
+2026-11-13,Curitas caja,4,78,3,2.2
+2026-11-13,Vitamina C sobres,22,5,5,1.5
