@@ -6,7 +6,7 @@ Aplicación web desarrollada con Python y Streamlit para pequeños negocios como
 
 ## Cómo ejecutar el proyecto desde cero
 
-1. ## Clonar el repositorio (versión de Phyton 3.11):
+1. ## Clonar el repositorio (versión de Python 3.11):
   ##### git clone https://github.com/JST135/Definidor-de-inventario-para-negocios.-prototipo-.git
 ##### cd Definidor-de-inventario-para-negocios.-prototipo-
 
@@ -27,7 +27,7 @@ Aplicación web desarrollada con Python y Streamlit para pequeños negocios como
 ##### -Configurar parámetros
 ##### -Presionar "Calcular".
 
-## ¿Cómo mabiar a Phyton 3.11?
+## ¿Cómo mabiar a Python 3.11? (En caso de que haya un error con el TensorFlow)
 1. ## Recrear el entorno virtual en la nueva version
 ##### deactivate
 ##### Remove-Item -Recurse -Force .venv
@@ -38,6 +38,10 @@ Aplicación web desarrollada con Python y Streamlit para pequeños negocios como
 2. ## Reinstalar requerimientos
 ##### python -m pip install --upgrade pip
 ##### pip install -r requirements.txt
+
+3. ## Correr el programa
+##### streamlit run ML_project_main.py
+
 
 
 ## Créditos y uso académico
